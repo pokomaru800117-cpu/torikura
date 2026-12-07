@@ -75,15 +75,25 @@
   #fireBtn.deny { animation: deny .25s; }
   /* v0.13 停止中・無敵中で花火を置けない間は灰色(残り数があっても置けないことが分かるように) */
   #fireBtn.locked { background: radial-gradient(circle at 35% 30%, #d6d9e0, #9aa1b0 60%, #707788); box-shadow: 0 6px 0 #4b5160, 0 10px 18px rgba(0,0,0,.4); color: #2a2f3a; font-size: 14px; text-align: center; }
+  /* v0.30 リザルト敗北時の「負け惜しみ」ボタン・勝敗/リザルト時の非表示 */
+  #fireBtn.taunt { font-size: 15px; line-height: 1.15; text-align: center; padding: 0 6px; box-sizing: border-box; }
+  #fireBtn.off, #fwCount.off { display: none; }
   @keyframes deny { 25% { margin-right: -6px; } 75% { margin-right: 6px; } }
-  #fwCount { position: absolute; left: 22px; bottom: max(30px, env(safe-area-inset-bottom)); font-size: 14px; opacity: .85; }
-  .stick { position: fixed; pointer-events: none; border-radius: 50%; display: none; }
+  #fwCount { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; font-size: 14px; opacity: .85; white-space: nowrap; pointer-events: none; }
+  /* v0.31 左下の薄いスティックガイド(方式A・試合中・非操作中のみ薄く表示し、操作を妨げない) */
+  #stickGuide { position: absolute; left: 22px; bottom: max(22px, env(safe-area-inset-bottom)); width: 96px; height: 96px; border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,.18); background: rgba(255,255,255,.04); pointer-events: none;
+    display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
+  #stickGuide span { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.14); display: block; }
+  #stickGuide.off { opacity: 0; }
+  #stickGuide.hide { display: none; }
+  .stick { position: fixed; pointer-events: none; border-radius: 50%; display: none; z-index: 4; }
   #stickBase { width: 110px; height: 110px; margin: -55px 0 0 -55px; border: 3px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
   #stickKnob { width: 52px; height: 52px; margin: -26px 0 0 -26px; background: rgba(255,255,255,.45); }
   #banner { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
     background: rgba(15,18,28,.8); border-radius: 8px; text-align: center; font-weight: 800; overflow-y: auto; padding: 8px; box-sizing: border-box; }
-  #banner { justify-content: flex-start; } /* 中身が盤面より高いときに上が切れないよう、中央寄せは余白(auto)で行う */
-  #banner > :first-child { margin-top: auto; } #banner > :last-child { margin-bottom: auto; }
+  #banner { justify-content: flex-start; } /* 中身が盤面より高いときに上が切れないよう、上下の中央寄せは ::before / ::after の可変余白で行う(v0.31: .bnLeft/.bnRight の display:contents 下でも縦・PC・見出しのみ表示で中央寄せを維持) */
+  #banner::before, #banner::after { content: ''; flex: 1 0 0; }
   #banner .big { font-size: 34px; margin-bottom: 6px; }
   #bnSub .small { font-size: 12px; opacity: .85; } #banner .sub { font-size: 15px; opacity: .9; margin-top: 4px; line-height: 1.5; }
   #banner .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px;
@@ -105,9 +115,10 @@
   @keyframes annPulse { 0% { transform: scale(1); } 100% { transform: scale(1.07); } }
   @keyframes revIn { 0% { opacity: 0; transform: scale(1.9); } 100% { opacity: 1; transform: none; } }
   @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
-  #fxTop { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; } /* v0.26 リザルトの背景と敗者の台詞(描画だけ。文字の後ろに描き、操作を遮らない) */
+  #fxTop { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; } /* v0.26 リザルトの背景(バナーの後ろ) */
+  #fxLines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; } /* v0.30 敗者の飛び出す台詞(バナー・黒帯の前面に描き、pointer-events:none で操作を遮らない) */
   #banner.lit { background: rgba(15,18,28,.4); } /* 公開の瞬間は花火が見えるよう薄め。詳細で濃くする */
-  /* v0.26 リザルト:背景と敗者の台詞は #fxTop(バナーの後ろ)に描く。バナーは透明にして、勝者・文字・ボタンを台詞の手前に出す */
+  /* v0.26/v0.30 リザルト:背景は #fxTop(バナーの後ろ)、敗者の台詞は #fxLines(バナーの前面)に描く */
   #banner.res { background: transparent; }
   #bnHero { display: block; margin: 0 auto 2px; }
   #bnHero.bob { animation: heroBob 1.4s ease-in-out infinite alternate; }
@@ -116,6 +127,29 @@
   #bnBig.win { font-size: clamp(22px, 7.4vw, 38px); line-height: 1.2; -webkit-text-stroke: 1px rgba(0,0,0,.55); text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 12px rgba(0,0,0,.45); }
   #bnWin small { font-size: 12px; opacity: .85; }
   #banner > * { flex-shrink: 0; } /* 中身が盤面より高いときに、ゲージなどが縮んで消えないように(そのときは縦にずらせる) */
+  #banner .bnLeft, #banner .bnRight { display: contents; } /* 通常(縦画面・PC)は従来どおり1列中央 */
+  /* v0.31 スマホ横画面(高さ520px以下・幅560px以上):左=移動操作・中央=最大化盤面・右=花火設置、リザルトは横幅活用の2カラムワイド表示 */
+  #app.land #hud { max-width: 100%; padding: 4px 10px 2px; }
+  #app.land #help { display: none; }
+  #app.land #stageWrap { margin-top: 2px !important; }
+  #app.land #pad { position: fixed; left: 0; right: 0; top: 42px; bottom: 0; max-width: none; min-height: 0; flex: none; pointer-events: none; z-index: 4; }
+  #app.land #fireBtn { pointer-events: auto; width: 92px; height: 92px; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); font-size: 16px; }
+  #app.land #fireBtn.taunt { font-size: 14px; }
+  #app.land #fwCount { left: auto; transform: none; top: auto; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 100px);
+    width: 100px; text-align: center; font-size: 12px; line-height: 1.25; white-space: normal; }
+  #app.land #stickGuide { left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 92px; height: 92px; }
+  #app.land #banner { position: fixed; left: 0; right: 0; top: 42px; bottom: 0; border-radius: 0; z-index: 2; padding: 10px 20px; }
+  #app.land #banner.res { background: rgba(15,18,28,.86); flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+  #app.land #banner.res::before, #app.land #banner.res::after { display: none; }
+  #app.land #banner.res.hasTaunt { padding-right: 124px; }
+  #app.land #banner.res > :first-child, #app.land #banner.res > :last-child { margin-top: auto; margin-bottom: auto; }
+  #app.land #banner.res .bnLeft { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 42%; min-width: 0; }
+  #app.land #banner.res .bnRight { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; max-width: 420px; }
+  #app.land #banner.res #bnBig.win { font-size: clamp(20px, 3.6vw, 30px); margin-bottom: 4px; }
+  #app.land #banner.res #rGauge { width: 100%; max-width: 320px; }
+  #app.land #banner.res .btns { position: static; background: transparent; padding: 6px 0 0; margin-top: 8px; }
+  #app.land #banner.res .btns button { padding: 8px 12px; font-size: 14px; }
+  #app.land #banner.res #bnDetail { max-height: 110px; overflow-y: auto; width: 100%; }
   .resGrid { display: grid; grid-template-columns: auto auto; gap: 2px 14px; justify-content: center; text-align: left; } /* 3〜4人の割合は2列 */
   #banner { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
   /* 動きを抑える設定:ズーム・拡大縮小をやめて短いフェードにする */
@@ -297,14 +331,10 @@
   .charAvatarWrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .charAvatar { position: relative; width: 82px; height: 82px; border-radius: 50%; background: var(--cc, #7fb2ff);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--cc, #7fb2ff) 28%, transparent), 0 8px 18px rgba(0,0,0,.38), inset 0 -8px 0 rgba(0,0,0,.16);
-    display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-  .charAvatar::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-    background-image:
-      radial-gradient(circle at 36% 40%, #1b1f2a 0 4.5px, #fff 5.2px 9.5px, transparent 10.5px),
-      radial-gradient(circle at 64% 40%, #1b1f2a 0 4.5px, #fff 5.2px 9.5px, transparent 10.5px); }
+    display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .charAvatar.hatch::after { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(135deg, rgba(255,255,255,.32) 0 6px, transparent 6px 12px); }
-  .charAvatar .avMk { position: relative; z-index: 1; font-size: 24px; line-height: 1; margin-bottom: 7px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+  .charAvatar .avMk { position: relative; z-index: 1; font-size: 46px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
   .charBadge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.38); color: #eef1f8; white-space: nowrap; }
   .showcaseInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .showcaseHead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -380,8 +410,8 @@
   }
   @media (min-width: 780px) {
     #select .inner { max-width: 940px; padding: 18px 20px 36px; }
-    .selSettingsGrid { grid-template-columns: 1.55fr 1fr 1.25fr; align-items: end; }
-    .selSettingsGrid.hasTeam { grid-template-columns: 1fr 1.45fr; align-items: end; }
+    .selSettingsGrid { grid-template-columns: 1.25fr 1fr; align-items: end; }
+    .selSettingsGrid.hasTeam { grid-template-columns: 1fr 1.35fr 1.15fr; align-items: end; }
     .selSettings .opt { white-space: nowrap; }
     .selDuel { grid-template-columns: 1fr 1fr; gap: 16px; }
     .rosterGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -389,13 +419,16 @@
     .selSplit { grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: center; }
     .selSplit .cards { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
     .charAvatar { width: 92px; height: 92px; }
+    .charAvatar .avMk { font-size: 52px; }
   }
   @media (max-height: 500px) and (min-width: 560px) {
     #select .inner { padding: 8px 14px 20px; }
     .selTitleImg { max-height: 68px; width: auto; }
-    .selSettingsGrid, .selSettingsGrid.hasTeam { grid-template-columns: 1fr 1.35fr; }
+    .selSettingsGrid { grid-template-columns: 1.25fr 1fr; }
+    .selSettingsGrid.hasTeam { grid-template-columns: 1fr 1.35fr 1.15fr; }
     .selDuel { grid-template-columns: 1fr 1fr; gap: 10px; }
     .charAvatar { width: 64px; height: 64px; }
+    .charAvatar .avMk { font-size: 36px; }
     .showcase { padding: 10px; gap: 10px; }
     .showcaseName { font-size: 18px; }
   }
@@ -522,10 +555,11 @@
     <div id="stageTag"></div>
     <canvas id="fxTop"></canvas>
     <div id="itemBar"></div><div id="itemNote"></div>
-    <div id="banner"><div class="big" id="bnBig"></div><canvas id="bnHero" width="1" height="1" aria-hidden="true"></canvas><div id="bnWin"></div><div id="bnMe"></div><div id="rGauge"></div><div class="sub" id="bnSub"></div><div id="bnDetail"></div>
-      <div class="btns"><button class="main" id="bnAgain">もう一回</button><button id="bnSame" style="display:none">同じ乱数で再戦</button><button id="bnSelect">キャラ選択</button><button id="bnDbg" style="display:none">デバッグ設定へ</button><button id="bnCsv" style="display:none">CSV</button><button id="bnTitle">タイトルへ</button></div></div>
+    <div id="banner"><div class="bnLeft"><div class="big" id="bnBig"></div><canvas id="bnHero" width="1" height="1" aria-hidden="true"></canvas><div id="bnWin"></div></div><div class="bnRight"><div id="bnMe"></div><div id="rGauge"></div><div class="sub" id="bnSub"></div><div id="bnDetail"></div>
+      <div class="btns"><button class="main" id="bnAgain">もう一回</button><button id="bnSame" style="display:none">同じ乱数で再戦</button><button id="bnSelect">キャラ選択</button><button id="bnDbg" style="display:none">デバッグ設定へ</button><button id="bnCsv" style="display:none">CSV</button><button id="bnTitle">タイトルへ</button></div></div></div>
+    <canvas id="fxLines"></canvas>
   </div>
-  <div id="pad"><div id="fwCount"></div><div id="fireBtn">花火</div></div>
+  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="fireBtn">花火</div></div>
 </div>
 <div class="stick" id="stickBase"></div>
 <div class="stick" id="stickKnob"></div>
@@ -1257,6 +1291,18 @@ function applyHit(st, pl, cause, owner, mode) {
   }
 }
 /* ===== v0.17 アイテム ===== */
+const ITEM_PICKUP_R = 0.65; // v0.31 アイテム中心からの取得拡張半径(現行マスとの和集合。0.65 < √2/2 のため斜め隣接マスへは広がらない)
+const ITEM_PICKUP_R2 = (ITEM_PICKUP_R + 1e-9) * (ITEM_PICKUP_R + 1e-9); // 半径0.65ちょうどの丸め誤差(例:3.15-2.5)を許容
+function itemPickupTier(st, pl, it) {
+  // 戻り値: 1 = 現行範囲(同マス), 2 = 拡張範囲(上下左右の隣接非壁マスで中心距離<=0.65), 0 = 取得不可
+  if (cellOf(st, pl.x, pl.y) === it.i) return 1;
+  const dx = pl.x - (it.x + .5), dy = pl.y - (it.y + .5);
+  if (dx * dx + dy * dy > ITEM_PICKUP_R2) return 0;
+  const N = st.N, cx = Math.floor(pl.x), cy = Math.floor(pl.y);
+  if (cx < 0 || cy < 0 || cx >= N || cy >= N || st.wall[cy * N + cx]) return 0;
+  if (cx !== it.x && cy !== it.y) return 0; // 斜め隣接マス禁止
+  return 2;
+}
 function spawnItem(st, i, from) {
   const kind = ITEM_KINDS[Math.floor(st.itemRng() * ITEM_KINDS.length)]; // 7種類を同じ確率で
   const it = { id: ++st.itemSeq, i, x: i % st.N, y: (i / st.N) | 0, kind, born: st.t, until: st.t + ITEM_RULE.life, from };
@@ -1268,9 +1314,16 @@ function spawnItem(st, i, from) {
 function itemStep(st) {
   const N = st.N;
   if (st.items.length) {
-    // 取る:そのマスにいる人。同じ刻みに2人以上いれば、アイテムの中心に近い人。同じ近さならアイテムの乱数で選ぶ(番号・処理順では決めない)
+    // 取る:現行範囲(同マス)優先 → 拡張範囲(中心半径0.65・上下左右の非壁マスのみ)。同階層に2人以上いれば中心に近い人、同距離ならアイテム乱数で抽選
     for (const it of [...st.items]) {
-      const on = st.players.filter(p => cellOf(st, p.x, p.y) === it.i); if (!on.length) continue;
+      const t1 = [], t2 = [];
+      for (const p of st.players) {
+        const tier = itemPickupTier(st, p, it);
+        if (tier === 1) t1.push(p);
+        else if (tier === 2) t2.push(p);
+      }
+      const on = t1.length ? t1 : t2;
+      if (!on.length) continue;
       const d = on.map(p => Math.hypot(p.x - (it.x + .5), p.y - (it.y + .5))), dm = Math.min(...d), best = on.filter((_, k) => d[k] - dm < 1e-9);
       const pl = best.length === 1 ? best[0] : best[Math.floor(st.itemRng() * best.length)];
       st.items.splice(st.items.indexOf(it), 1); giveItem(st, pl, it);
@@ -3009,10 +3062,9 @@ function storeSet(key, val) { try { if (val === undefined) localStorage.removeIt
 function storeGet(key) { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (_) { return null; } }
 const OPTION_KEYS = [...RULE_GROUPS.display, ...RULE_GROUPS.control, ...RULE_GROUPS.sound];
 const OPTIONS = { ...OPTION_DEFAULT, ...pickValid(storeGet(OPT_KEY), OPTION_KEYS) };
-// 通常の対戦でプレイヤーが選ぶ項目:対戦の設定のうち、対戦モードが決めない項目(いまは CPUの強さ・試合時間・盤面)。
-// 人数は対戦モードで決めるので、保存した値(v0.12 の前の版で保存した 3人 など)は読まず、保存もしない
-// v0.13:人数とチーム編成は対戦モードで決めるので、ここに入れない(保存もしない)
-const NORMAL_KEYS = RULE_GROUPS.match.filter(k => k !== 'players' && k !== 'team' && !MATCH_MODES.some(m => k in m.match));
+// 通常の対戦でプレイヤーが選ぶ項目:対戦の設定のうち、対戦モードが決めない項目(v0.31: CPU難易度・ステージ。試合時間は通常対戦90秒固定のため含めず、旧保存設定の time も読まない)。
+// 人数・チーム編成・試合時間は通常対戦の設定に保存しない(自動テスト・計測・DEBUG の時間指定は維持)
+const NORMAL_KEYS = RULE_GROUPS.match.filter(k => k !== 'players' && k !== 'team' && k !== 'time' && !MATCH_MODES.some(m => k in m.match));
 const NORMAL = (() => { // v0.14 新しいキーが無ければ v0.12 のキーを読み、盤面の古い値をステージIDに直す
   let o = storeGet(MATCH_KEY); for (const k of MATCH_KEYS_OLD) if (!o) o = storeGet(k);
   if (o && typeof o === 'object' && 'map' in o) o = { ...o, map: migrateStage(o.map) };
@@ -3182,6 +3234,7 @@ function onMatchEnd(st) {
     const sw = $('stageWrap'); sw.classList.remove('fade'); void sw.offsetWidth; sw.classList.add('fade');
   }
   flashCd('FINISH!', 'finish'); sfx('end');
+  updatePadUI();
 }
 function advanceResult() {
   const T = RESULT_T, t = rs.t;
@@ -3290,6 +3343,7 @@ function stageDetail() {
   showParts(['bnBig', 'bnHero', 'bnWin', 'rGauge', 'bnSub', ...(DEBUG.on ? ['bnDetail'] : []), 'btns']);
   for (const el of [$('bnDetail'), $('banner').querySelector('.btns')]) { el.classList.remove('fadeIn'); void el.offsetWidth; el.classList.add('fadeIn'); }
   $('banner').classList.remove('pre', 'lit');
+  updatePadUI();
 }
 const canRematch = () => phase === 'result' && rs && clock - rs.detailClock >= RESULT_T.REMATCH_GUARD;
 // 演出の後片付け(再戦・設定変更・タイトル・キャラ選択)。前の試合の表示・台詞・予約した音を残さない
@@ -3297,20 +3351,25 @@ function clearResultFx() {
   RESULT = null; rs = null;
   resStop();
   if (resBus) { try { resBus.disconnect(); } catch (_) {} resBus = null; }
-  const b = $('banner'); b.style.display = 'none'; b.classList.remove('pre', 'lit', 'res');
+  const b = $('banner'); b.style.display = 'none'; b.classList.remove('pre', 'lit', 'res', 'hasTaunt');
   for (const id of ['bnWin', 'bnMe', 'bnSub', 'bnDetail', 'rGauge']) $(id).innerHTML = '';
   const big = $('bnBig'); big.style.color = ''; setBig('', null); $('stageWrap').classList.remove('fade');
   const h = $('bnHero'); h.classList.remove('bob'); h.width = h.height = 1;
+  $('fwCount').classList.remove('off');
+  $('fireBtn').classList.remove('off', 'taunt', 'locked', 'down');
 }
 
 // ----- v0.26 勝者のキャラ(大きく。バナーの中の小さなキャンバスに一度だけ描く) -----
-function drawHero(ids, crownId) {
-  const cvH = $('bnHero'), k = Math.max(1, ids.length), H = Math.round(Math.max(84, Math.min(200, W * 0.36)));
-  const r = Math.min(H * 0.33, (W - 24) / (k * 2.4)), w = Math.round(Math.min(W - 12, Math.max(H, k * r * 2.4 + 8)));
+function drawHero(ids, crownId, keepAnim = false) {
+  const cvH = $('bnHero'), k = Math.max(1, ids.length), maxH = isLandscapeMobile() ? 132 : 200;
+  const H = Math.round(Math.max(84, Math.min(maxH, W * 0.36)));
+  const maxW = isLandscapeMobile() ? Math.min(W, Math.floor(window.innerWidth * 0.38)) : W;
+  const r = Math.min(H * 0.33, (maxW - 24) / (k * 2.4)), w = Math.round(Math.min(maxW - 12, Math.max(H, k * r * 2.4 + 8)));
   cvH.width = Math.round(w * DPR); cvH.height = Math.round(H * DPR); cvH.style.width = w + 'px'; cvH.style.height = H + 'px';
   const c = cvH.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, H);
   ids.forEach((id, i) => drawHeroBody(c, id, w / 2 + (i - (k - 1) / 2) * r * 2.4, H * 0.6, r, id === crownId));
-  cvH.classList.remove('bob'); void cvH.offsetWidth; cvH.classList.add('bob');
+  if (!keepAnim) { cvH.classList.remove('bob'); void cvH.offsetWidth; }
+  cvH.classList.add('bob');
 }
 function drawHeroBody(c, id, x, y, r, crown) {
   const sty = STYLE[id];
@@ -3345,13 +3404,13 @@ const RES_FX = {
   humanGap: 0.12,      // プレイヤーの発射の最短間隔(秒。これより速い連打は捨てる)
   cpuFirst: [0.3, 1.1],// CPUの最初の発射までの秒
   cpuGap: [0.8, 1.9],  // CPUの自動発射の間隔(秒)
-  angle: [5, 24],      // 真上からの傾き(度。左右はランダム)
-  apex: [0.24, 0.4],   // いちばん高いところ(画面の下から、画面の高さに対する割合)。勝者のいる中央までは届かない
-  size: [15, 24],      // 文字の大きさ(px。幅360pxの画面のとき。画面の幅に比例)
-  grav: 1.5,           // 重力(画面の高さ/秒²)
+  angle: [4, 18],      // 真上からの傾き(度。端から見切れにくいよう出現位置に応じた向きにする)
+  apex: [0.28, 0.44],  // いちばん高いところ(画面の下から、画面の高さに対する割合)。勝者のいる中央までは届かない
+  size: [16, 25],      // 文字の大きさ(px。幅360pxの画面のとき。画面の幅に比例)
+  grav: 1.18,          // 重力(画面の高さ/秒²)
 };
 const resFx = { on: false, lines: [], losers: [], winChars: [], cols: [], draw: false, rnd: null, humanT: 0, dirty: false, fired: 0 };
-const fxTop = $('fxTop'), ctx2 = fxTop.getContext('2d');
+const fxTop = $('fxTop'), ctx2 = fxTop.getContext('2d'), fxLines = $('fxLines'), ctx3 = fxLines.getContext('2d');
 const between = (rnd, a) => a[0] + (a[1] - a[0]) * rnd();
 function resStart(shape) {
   const rnd = rng32((RESULT_SEED() ^ 0x5eedf00d) >>> 0); // 演出用の乱数(ゲームの乱数とは別。試合の種から作るので同じ試合なら同じ並び)
@@ -3364,9 +3423,12 @@ const humanIsLoser = () => resFx.on && resFx.losers.some(l => l.human);
 function fireLine(L) {
   const R = resFx.rnd, winChar = resFx.winChars.length ? resFx.winChars[Math.floor(R() * resFx.winChars.length)] : null;
   const text = pickLoserLine(L.char, winChar, R); if (!text) return;
-  const g = RES_FX.grav * W, vy = -Math.sqrt(2 * g * between(R, RES_FX.apex) * W), ang = between(R, RES_FX.angle) * Math.PI / 180 * (R() < .5 ? -1 : 1);
+  const g = RES_FX.grav * W, vy = -Math.sqrt(2 * g * between(R, RES_FX.apex) * W);
+  const x0 = W * (0.28 + R() * 0.44);
+  const dir = x0 < W * 0.44 ? 1 : x0 > W * 0.56 ? -1 : (R() < .5 ? -1 : 1);
+  const ang = between(R, RES_FX.angle) * Math.PI / 180 * dir;
   const size = Math.round(between(R, RES_FX.size) * Math.max(.8, W / 360));
-  resFx.lines.push({ text, by: L.id, x: W / 2 + (R() - .5) * W * .08, y: W + size * .6, vx: -vy * Math.tan(ang), vy, size, col: L.col, edge: shade(L.col, -0.62), rot: ang * .5, vr: ang * .35 });
+  resFx.lines.push({ text, by: L.id, x: x0, y: W + size * .6, vx: -vy * Math.tan(ang), vy, size, col: L.col, edge: shade(L.col, -0.62), rot: ang * .38, vr: ang * .28 });
   if (resFx.lines.length > RES_FX.maxLines) resFx.lines.splice(0, resFx.lines.length - RES_FX.maxLines);
   resFx.fired++;
 }
@@ -3388,16 +3450,19 @@ function drawResFx() {
   if (!resFx.dirty) return;
   resFx.dirty = false;
   ctx2.setTransform(DPR, 0, 0, DPR, 0, 0); ctx2.clearRect(0, 0, W, W);
+  ctx3.setTransform(DPR, 0, 0, DPR, 0, 0); ctx3.clearRect(0, 0, W, W);
   if (!resFx.on) return;
-  ctx2.globalAlpha = 1; ctx2.fillStyle = 'rgba(15,18,28,.84)'; ctx2.fillRect(0, 0, W, W); // 盤面を暗くする
+  ctx2.globalAlpha = 1; ctx2.fillStyle = 'rgba(15,18,28,.84)'; ctx2.fillRect(0, 0, W, W); // 盤面を暗くする(#bannerの後ろ)
   const gl = ctx2.createRadialGradient(W / 2, W * .4, 0, W / 2, W * .4, W * .72); // 勝者の色の光(引き分けは金と灰)
   resFx.cols.forEach((c, i) => gl.addColorStop(i / Math.max(1, resFx.cols.length), c + '66')); gl.addColorStop(1, 'rgba(15,18,28,0)');
   ctx2.fillStyle = gl; ctx2.fillRect(0, 0, W, W);
-  ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.lineJoin = 'round';
+  ctx3.textAlign = 'center'; ctx3.textBaseline = 'middle'; ctx3.lineJoin = 'round';
   for (const q of resFx.lines) {
-    ctx2.save(); ctx2.translate(q.x, q.y); ctx2.rotate(q.rot);
-    ctx2.font = `900 ${q.size}px sans-serif`; ctx2.lineWidth = Math.max(3, q.size * .22); ctx2.strokeStyle = q.edge; ctx2.strokeText(q.text, 0, 0);
-    ctx2.fillStyle = q.col; ctx2.fillText(q.text, 0, 0); ctx2.restore();
+    ctx3.save(); ctx3.translate(q.x, q.y); ctx3.rotate(q.rot);
+    ctx3.font = `900 ${q.size}px sans-serif`;
+    ctx3.lineWidth = Math.max(4.5, q.size * .30); ctx3.strokeStyle = 'rgba(10,12,20,.92)'; ctx3.strokeText(q.text, 0, 0);
+    ctx3.lineWidth = Math.max(2, q.size * .14); ctx3.strokeStyle = q.edge; ctx3.strokeText(q.text, 0, 0);
+    ctx3.fillStyle = q.col; ctx3.fillText(q.text, 0, 0); ctx3.restore();
   }
 }
 
@@ -3410,6 +3475,40 @@ function scoreHidden() {
   return false;
 }
 const tagOf = (id, extra) => `<span class="pmark" style="background:${STYLE[id].main}${STYLE[id].hatch ? `;background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.45) 5px 8px)` : ''}">${STYLE[id].mark} ${playerLabel(id)}(${STYLE[id].name}${STYLE[id].hatch ? '・斜線' : ''})</span>${extra || ''}`;
+function updateStickGuide() {
+  const g = $('stickGuide'); if (!g) return;
+  const inRes = (phase === 'finish' || phase === 'result') && !!rs;
+  g.classList.toggle('hide', inRes || RULES.move !== 'A');
+  g.classList.toggle('off', human.stick.active);
+}
+function updatePadUI() {
+  const fw = $('fwCount'), inRes = (phase === 'finish' || phase === 'result') && !!rs;
+  updateStickGuide();
+  if (inRes) {
+    fw.classList.add('off');
+    const taunt = !!(rs.revealed && humanIsLoser());
+    $('banner').classList.toggle('hasTaunt', taunt);
+    if (taunt) {
+      fireBtn.classList.remove('off', 'locked', 'deny');
+      fireBtn.classList.add('taunt');
+      fireBtn.textContent = '負け惜しみ';
+    } else {
+      fireBtn.classList.add('off');
+      fireBtn.classList.remove('taunt', 'locked', 'down');
+    }
+    return;
+  }
+  $('banner').classList.remove('hasTaunt');
+  fw.classList.remove('off');
+  fireBtn.classList.remove('off', 'taunt');
+  // v0.13:停止中・無敵中(置ける/置けない)を花火ボタンにも出す。置けない間は残り数があってもボタンを灰色にする
+  const p0 = S.players[0], lock = placeLock(S, p0), left = p0.perf.maxFw - S.fws.filter(f => f.owner === 0).length;
+  const state = p0.stun > 0 ? 'stun' : lock > 0 ? 'lock' : p0.inv > 0 ? 'inv' : '';
+  fw.textContent = state === 'stun' ? `停止中(あと${p0.stun.toFixed(1)}秒)` : state === 'lock' ? `無敵中・花火を置けない(あと${lock.toFixed(1)}秒)`
+    : state === 'inv' ? `無敵中・花火を置ける(残り${left})` : `花火 残り${left}`;
+  fireBtn.classList.toggle('locked', state === 'stun' || state === 'lock');
+  fireBtn.textContent = state === 'lock' ? `置けない ${lock.toFixed(1)}` : state === 'stun' ? '停止中' : '花火';
+}
 function updateHUD() {
   const cs = counts(S), n = cs.length, pc = cs.map(c => c / S.paintable * 100); // チーム戦は cs がチームごと(2つ)
   $('tTime').textContent = Math.ceil(S.timeLeft);
@@ -3423,13 +3522,7 @@ function updateHUD() {
     $('gBt').textContent = `${TSTYLE[0].mark} ${Math.round(pc[0])}%`;
     $('gPt').textContent = n === 2 ? `${Math.round(pc[1])}% ${TSTYLE[1].mark}` : `${ranksOf(cs)[0]}位/${n}人`;
   }
-  // v0.13:停止中・無敵中(置ける/置けない)を花火ボタンにも出す。置けない間は残り数があってもボタンを灰色にする
-  const p0 = S.players[0], lock = placeLock(S, p0), left = p0.perf.maxFw - S.fws.filter(f => f.owner === 0).length;
-  const state = p0.stun > 0 ? 'stun' : lock > 0 ? 'lock' : p0.inv > 0 ? 'inv' : '';
-  $('fwCount').textContent = state === 'stun' ? `停止中(あと${p0.stun.toFixed(1)}秒)` : state === 'lock' ? `無敵中・花火を置けない(あと${lock.toFixed(1)}秒)`
-    : state === 'inv' ? `無敵中・花火を置ける(残り${left})` : `花火 残り${left}`;
-  fireBtn.classList.toggle('locked', state === 'stun' || state === 'lock');
-  fireBtn.textContent = state === 'lock' ? `置けない ${lock.toFixed(1)}` : state === 'stun' ? '停止中' : '花火';
+  updatePadUI();
 }
 function updateHelp() {
   const mv = { A: 'どこでもドラッグで移動', B: 'スワイプした方向へ壁まで進む', C: '行きたい場所をタップ' }[RULES.move];
@@ -3443,20 +3536,38 @@ function updateHelp() {
     (DEBUG.on ? `<br><b>DEBUG</b> ${PEN_PRESET_LABEL[penPresetOf(RULES)]}(${penText(RULES)}) / ` +
       STYLE.slice(1).map((s, k) => `${s.mark}${dbgStyleLabel(DEBUG.cfg.cpus[k].style)}・${dbgLevelLabel(DEBUG.cfg.cpus[k].level)}`).join(' ') : '');
 }
+const isLandscapeMobile = () => window.innerWidth >= 560 && window.innerHeight <= 520;
 function layout() {
-  const hudH = $('hud').offsetHeight + $('help').offsetHeight;
-  const availW = Math.min(window.innerWidth, 640) - 12; let availH = window.innerHeight - hudH - 130;
-  W = Math.max(160, Math.floor(Math.min(availW, availH))); DPR = window.devicePixelRatio || 1;
-  // v0.20 効果の一覧の置き場所:横長で盤面の右に幅が足りれば右、そうでなければ盤面の上(その分の高さを先に空けておく。効果の有無で盤面が動かないように)
-  // 盤面の高さに7種類が収まらなければ列を増やす(縦に長くはみ出さない)。その列の数の幅が右に要る
-  const perCol = Math.max(1, Math.floor((W + 4) / (ITEM_VFX.barH + 4))), cols = Math.ceil(ITEM_KINDS.length / perCol);
-  itemBarMode = window.innerWidth > window.innerHeight && (window.innerWidth - W) / 2 >= ITEM_VFX.sideRoom * cols ? 'side' : 'top';
-  $('itemBar').style.maxHeight = itemBarMode === 'side' ? W + 'px' : '';
-  if (itemBarMode === 'top') { availH -= ITEM_VFX.barH + 4; W = Math.max(160, Math.floor(Math.min(availW, availH))); }
-  $('stageWrap').style.marginTop = itemBarMode === 'top' ? (ITEM_VFX.barH + 4) + 'px' : '0px';
-  $('itemBar').classList.toggle('atSide', itemBarMode === 'side'); $('itemBar').classList.toggle('atTop', itemBarMode === 'top');
+  const land = isLandscapeMobile();
+  $('app').classList.toggle('land', land);
+  if (land) {
+    // v0.31 スマホ横画面: 左=移動・中央=盤面最大化・右=花火ボタン(縦積みの -130 を撤廃し盤面を最大化)
+    const hudH = $('hud').offsetHeight || 42;
+    const sideMin = window.innerWidth >= 700 ? 132 : 114;
+    const availW = window.innerWidth - sideMin * 2 - 12;
+    const availH = window.innerHeight - hudH - 8;
+    W = Math.max(160, Math.floor(Math.min(availW, availH, 640))); DPR = window.devicePixelRatio || 1;
+    itemBarMode = 'side';
+    $('itemBar').style.maxHeight = Math.max(88, W - 118) + 'px';
+    $('stageWrap').style.marginTop = '2px';
+    $('itemBar').classList.add('atSide'); $('itemBar').classList.remove('atTop');
+  } else {
+    const hudH = $('hud').offsetHeight + $('help').offsetHeight;
+    const availW = Math.min(window.innerWidth, 640) - 12; let availH = window.innerHeight - hudH - 130;
+    W = Math.max(160, Math.floor(Math.min(availW, availH))); DPR = window.devicePixelRatio || 1;
+    // v0.20 効果の一覧の置き場所:横長で盤面の右に幅が足りれば右、そうでなければ盤面の上(その分の高さを先に空けておく。効果の有無で盤面が動かないように)
+    // 盤面の高さに7種類が収まらなければ列を増やす(縦に長くはみ出さない)。その列の数の幅が右に要る
+    const perCol = Math.max(1, Math.floor((W + 4) / (ITEM_VFX.barH + 4))), cols = Math.ceil(ITEM_KINDS.length / perCol);
+    itemBarMode = window.innerWidth > window.innerHeight && (window.innerWidth - W) / 2 >= ITEM_VFX.sideRoom * cols ? 'side' : 'top';
+    $('itemBar').style.maxHeight = itemBarMode === 'side' ? W + 'px' : '';
+    if (itemBarMode === 'top') { availH -= ITEM_VFX.barH + 4; W = Math.max(160, Math.floor(Math.min(availW, availH))); }
+    $('stageWrap').style.marginTop = itemBarMode === 'top' ? (ITEM_VFX.barH + 4) + 'px' : '0px';
+    $('itemBar').classList.toggle('atSide', itemBarMode === 'side'); $('itemBar').classList.toggle('atTop', itemBarMode === 'top');
+  }
   cv.width = W * DPR; cv.height = W * DPR; cv.style.width = W + 'px'; cv.style.height = W + 'px';
-  fxTop.width = W * DPR; fxTop.height = W * DPR; fxTop.style.width = W + 'px'; fxTop.style.height = W + 'px'; resFx.dirty = true;
+  fxTop.width = W * DPR; fxTop.height = W * DPR; fxTop.style.width = W + 'px'; fxTop.style.height = W + 'px';
+  fxLines.width = W * DPR; fxLines.height = W * DPR; fxLines.style.width = W + 'px'; fxLines.style.height = W + 'px'; resFx.dirty = true;
+  if ((phase === 'finish' || phase === 'result') && rs && rs.revealed && rs.shape) drawHero(rs.shape.heroes, rs.shape.crown, true); // v0.31 リザルト表示中の画面回転・リサイズ時に勝者画像を再計算・再描画
   CS = W / VIEW;
 }
 function baseView() { return RULES.view === 'cam' ? Math.min(13, S.N) : S.N; }
@@ -3708,11 +3819,10 @@ const howKey = s => `<span class="howKeys">${s}</span>`;
 const howPct = v => Math.round(v * 100) + '%';
 const HOWTO_SECTIONS = [
   { id: 'basic', icon: '🎯', title: '基本ルール', desc: '塗って広さをきそう', parts: () => {
-    const times = SET_BY_KEY.time.opts.map(o => o[0]).join('・');
     return [
       { lead: '花火で床を自分の色に塗って、時間切れのときに<b>いちばん広く塗った人(チーム)の勝ち</b>！' },
       { pts: [
-        ['⏱', `試合時間は<b>${MATCH_DEFAULT.time}秒</b>。キャラクター選択の画面で ${times}秒 から選べます。`],
+        ['⏱', `試合時間は<b>${MATCH_DEFAULT.time}秒</b>です。`],
         ['🎆', '花火を置くと、少しあとに弾けて、まわりの床が自分の色になります。'],
         ['🚶', '歩いても、通ったところの白い床を塗れます。'],
         ['🏆', '終わったときに塗っているマスの数で勝ち負けが決まります。同じ数なら引き分け(4人なら同じ順位)。'],
@@ -4106,7 +4216,7 @@ window.addEventListener('keydown', e => { // あそびかたの画面では Esc 
    RELEASE_VERSION: 公開バージョン(3桁方式。タイトル画面・プレイヤー向け更新履歴・DEBUG/CSV で使用。公開単位でのみ更新)
    RELEASE_NOTES: プレイヤー画面(#news)に表示する公開バージョン単位の更新履歴(公開日は実際の公開日に設定)
    CHANGELOG: 従来の開発バージョン単位の履歴(開発資料として保持) */
-const APP_VERSION = '0.30';
+const APP_VERSION = '0.31';
 const RELEASE_VERSION = '0.2.0';
 const RELEASE_NOTES = [
   { ver: '0.2.0', date: '2026-12-07', items: [
@@ -4123,6 +4233,12 @@ const RELEASE_NOTES = [
   ] },
 ];
 const CHANGELOG = [
+  { ver: '0.31', date: '2026-12-07', items: [
+    'アイテムを取りやすくするため、上下左右の取得判定を広げました。',
+    '通常の対戦時間を 90 秒固定にしました。',
+    'スマホでのドラッグ移動の操作性（原点追従・感度・軸補助・左下ガイド）を改善しました。',
+    'スマホ横画面での対戦画面とリザルト画面を見やすくしました。',
+  ] },
   { ver: '0.30', date: '2026-12-07', items: [
     'CPU の難易度を EASY / NORMAL / HARD / MASTER の4段階に見直しました。',
     'キャラクター選択画面・難易度選択のデザインを刷新しました。',
@@ -4186,9 +4302,21 @@ $('bnTitle').onclick = () => showScreen('title');
 
 // ===== 6c. 入力 =====
 const app = $('app'), fireBtn = $('fireBtn'), ptrs = new Map();
+const STICK_R = 50, STICK_DEAD = 6, STICK_CURVE = 1.35, STICK_AXIS_SIN = Math.sin(18 * Math.PI / 180) + 1e-9;
+// v0.31 方式Aスティックの出力計算(デッドゾーン・緩やかな感度カーブ・±18°以内の軸補助。PCマウスドラッグにも正式採用、PC主操作はキーボード。コア/CPU/方式B・C無変更)
+function stickVector(dx, dy) {
+  const d = Math.hypot(dx, dy);
+  if (d <= STICK_DEAD) return { vx: 0, vy: 0, l: d, ux: d ? dx / d : 0, uy: d ? dy / d : 0 };
+  const t = Math.min(1, (d - STICK_DEAD) / (STICK_R - STICK_DEAD)), k = Math.pow(t, STICK_CURVE);
+  let ux = dx / d, uy = dy / d;
+  if (Math.abs(uy) <= STICK_AXIS_SIN) { ux = Math.sign(ux); uy = 0; }
+  else if (Math.abs(ux) <= STICK_AXIS_SIN) { ux = 0; uy = Math.sign(uy); }
+  return { vx: ux * k, vy: uy * k, l: Math.min(d, STICK_R), ux: dx / d, uy: dy / d };
+}
 function showStick(on, x, y, kx, ky) {
   const b = $('stickBase'), k = $('stickKnob'); b.style.display = k.style.display = on ? 'block' : 'none';
   if (on) { b.style.left = x + 'px'; b.style.top = y + 'px'; k.style.left = kx + 'px'; k.style.top = ky + 'px'; }
+  updateStickGuide();
 }
 const inMatch = () => phase === 'countdown' || phase === 'play';
 function queuePlace() { if (phase === 'play' && !S.ended) human.placeQ = true; } // 開始前・終了後は置けない
@@ -4215,9 +4343,16 @@ app.addEventListener('pointermove', e => {
   const dx = e.clientX - rec.sx, dy = e.clientY - rec.sy, d = Math.hypot(dx, dy);
   if (d > 10) rec.moved = true;
   if (rec.type === 'stick') {
-    const st = human.stick, l = Math.min(d, 50), ux = d ? dx / d : 0, uy = d ? dy / d : 0, k = Math.max(0, Math.min(1, (d - 8) / 26));
-    st.vx = ux * k; st.vy = uy * k;
-    showStick(true, st.ox, st.oy, st.ox + ux * l, st.oy + uy * l);
+    const st = human.stick;
+    let sdx = e.clientX - st.ox, sdy = e.clientY - st.oy, sd = Math.hypot(sdx, sdy);
+    if (sd > STICK_R) { // v0.31 最大半径50pxを超えたら原点を指側へ追従させる(逆方向への切り返し遅延を解消)
+      const ux = sdx / sd, uy = sdy / sd;
+      st.ox = e.clientX - ux * STICK_R; st.oy = e.clientY - uy * STICK_R;
+      sdx = e.clientX - st.ox; sdy = e.clientY - st.oy;
+    }
+    const sv = stickVector(sdx, sdy);
+    st.vx = sv.vx; st.vy = sv.vy;
+    showStick(true, st.ox, st.oy, st.ox + sv.ux * sv.l, st.oy + sv.uy * sv.l);
   } else if (RULES.move === 'B' && d > 22 && phase === 'play') {
     human.dir = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
     rec.sx = e.clientX; rec.sy = e.clientY;
@@ -4227,7 +4362,7 @@ function endPtr(e) {
   const rec = ptrs.get(e.pointerId); if (!rec) return; ptrs.delete(e.pointerId);
   if (rec.type === 'btn') { fireBtn.classList.remove('down'); return; }
   if (rec.type === 'stick') { human.stick.active = false; human.stick.vx = human.stick.vy = 0; showStick(false); }
-  if (rec.moved || performance.now() - rec.t0 > 260 || e.type === 'pointercancel' || phase !== 'play') return;
+  if (rec.moved || performance.now() - rec.t0 > 260 || e.type === 'pointercancel' || e.type === 'lostpointercapture' || phase !== 'play') return;
   if (RULES.move === 'C') {
     const r = cv.getBoundingClientRect(), tx = Math.floor((e.clientX - r.left) / CS + cam.x), ty = Math.floor((e.clientY - r.top) / CS + cam.y), N = S.N;
     if (tx >= 0 && ty >= 0 && tx < N && ty < N) {
@@ -4236,7 +4371,7 @@ function endPtr(e) {
     }
   } else if (RULES.place === 'tap') queuePlace();
 }
-app.addEventListener('pointerup', endPtr); app.addEventListener('pointercancel', endPtr);
+app.addEventListener('pointerup', endPtr); app.addEventListener('pointercancel', endPtr); app.addEventListener('lostpointercapture', endPtr);
 window.addEventListener('keydown', e => {
   const wasDown = downKeys.has(e.code); downKeys.add(e.code);
   if (settingsOpen()) return;
