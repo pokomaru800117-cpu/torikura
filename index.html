@@ -621,7 +621,7 @@
     </dl>
     <h3>素材</h3>
     <dl>
-      <dt>BGM</dt><dd>Festival Showdown(Sunoを使用して生成)</dd>
+      <dt>BGM・ジングル</dt><dd>Festival Showdown / Victory Riff / ドッカーン！ヘイ！ / fireworks finale / Pixel Showdown ほか画面BGM・ジングル(Sunoを使用して生成)</dd>
     </dl>
   </div>
   <button class="bigBtn sub howBack" id="creditBack">もどる</button>
@@ -2832,14 +2832,26 @@ const ASSETS = {
     mystery: 'assets/items/mystery.png',
   },
   bgm: {
-    // 試合時間別の曲を追加したら battle60 / battle120 にパスを設定する(未設定時は battle を使用)
+    // v0.32 画面別 BGM(ループ)と対戦 BGM 5 曲(シャッフル・非ループ)
+    op: 'assets/bgm/op.mp3',
+    select: 'assets/bgm/select.mp3',
+    result: 'assets/bgm/result.mp3',
     battle: 'assets/bgm/battle.mp3',
+    battleList: [
+      { id: 'festival', name: 'Festival Showdown', url: 'assets/bgm/battle.mp3' },
+      { id: 'victoryRiff', name: 'Victory Riff', url: 'assets/bgm/battle_victory_riff.mp3' },
+      { id: 'dokkan', name: 'ドッカーン！ヘイ！', url: 'assets/bgm/battle_dokkan.mp3' },
+      { id: 'fireworksFinale', name: 'fireworks finale', url: 'assets/bgm/battle_fireworks_finale.mp3' },
+      { id: 'pixelShowdown', name: 'Pixel Showdown', url: 'assets/bgm/battle_pixel_showdown.mp3' },
+    ],
     battle60: null,
     battle120: null,
-    title: null,
   },
   se: {
-    // 将来、効果音ファイルを追加するときの置き場所(未設定時は Web Audio の合成音を使用)
+    // v0.32 リザルト勝敗ジングル(効果音設定に連動。試合中等の既存効果音は Web Audio 合成音を維持)
+    jingleWin: 'assets/se/jingle_win.wav',
+    jingleLose: 'assets/se/jingle_lose.wav',
+    jingleDraw: 'assets/se/jingle_draw.wav',
   },
 };
 // タイトルロゴ・キャラ選択見出し画像の読み込み失敗時はテキスト表示に切り替え、ゲームを止めない
@@ -3073,7 +3085,7 @@ const NORMAL = (() => { // v0.14 新しいキーが無ければ v0.12 のキー�
 let modeId = MATCH_MODES[0].id; // いま選んでいる対戦モード(キャラ選択・再戦・結果画面からのキャラ選択で引き継ぐ)
 let teamFmtSel = '2v2'; // v0.13 チームでバトルの編成。モード選択で選び直すたびに既定(2 VS 2)へ戻す。再戦・キャラ選択へ戻るときは引き継ぐ。保存しない
 let storageOK = true; // 直近の保存ができたか(設定画面の表示用)
-function setOption(k, v) { OPTIONS[k] = v; storageOK = storeSet(OPT_KEY, OPTIONS); syncRules(); }
+function setOption(k, v) { OPTIONS[k] = v; storageOK = storeSet(OPT_KEY, OPTIONS); syncRules(); if (typeof onAudioOptionChange === 'function') onAudioOptionChange(k, v); }
 function setNormal(k, v) { NORMAL[k] = v; storageOK = storeSet(MATCH_KEY, pickKeys(NORMAL, NORMAL_KEYS)); syncRules(); }
 function setMode(id) { const m = modeById(id); modeId = m.id; if (m.teamFormats) teamFmtSel = m.teamDefault; syncRules(); }
 function setTeamFmt(v) { if (modeById(modeId).teamFormats.includes(v)) { teamFmtSel = v; syncRules(); } }
@@ -3167,7 +3179,7 @@ function reset() {
   updateHelp(); layout(); updateHUD();
 }
 // 新しい試合:盤面を作り直して開始カウントダウンから(再戦・設定を閉じたとき・↻も同じ)
-function newMatch() { bgmStop(0.15); applyChars(); reset(); phase = 'countdown'; cdT = 3; cdShown = 0; showStageTag(); bgmPreload(); } // v0.24 やり直しのときは BGM を止める(カウントダウン中は鳴らさず先読みだけ行う)
+function newMatch() { jingleStop(); bgmStop(0.15); applyChars(); reset(); phase = 'countdown'; cdT = 3; cdShown = 0; showStageTag(); bgmPickNextBattle(); bgmPreload(); } // v0.24/v0.32 カウントダウン中は無音・次試合の対戦BGMを選曲して先読みだけ行う
 // v0.14 試合開始のときにステージ名を出す(カウントダウンの間。おまかせのときは選ばれたステージ)
 function showStageTag() {
   const el = $('stageTag'), m = MAPS[S.stageId]; el.className = ''; void el.offsetWidth;
@@ -3226,6 +3238,7 @@ function onMatchEnd(st) {
   LAST_RECORD = buildMatchRecord(st); // v0.26 通常の対戦でも詳細戦績を作って持っておく(画面には出さない。外部への送信・保存はしない)
   if (DEBUG.on) dbgRecord(st, LAST_RECORD); // デバッグ対戦:詳細戦績を確定して記録する(CSV用)
   bgmStop(BGM.fadeOut); // v0.24 FINISH! で BGM を小さくして止める(結果発表の音を聞かせる)
+  resultAudioPreload(resultOutcome(RESULT)); // v0.32 勝敗ジングルとリザルトBGMを結果公開前に先読み
   rs = { t: 0, stage: 'finish', revealed: false, skipped: false, detailClock: 0, blockKeys: new Set() };
   phase = 'finish'; showAll = true; releaseInputs();
   $('app').classList.toggle('calm', calm());
@@ -3317,7 +3330,7 @@ function stageReveal() {
   const box = $('rGauge'); buildBars(box, n, 'rS'); box.getBoundingClientRect();
   cs.forEach((c, k) => { $('rS' + k).style.width = c / R.paintable * 100 + '%'; }); // 分母は塗れる総マス数。空きは区切りとして残る
   resStart(shape); // 背景の色と敗者の台詞(CPUは自動、プレイヤーは花火ボタン/Space)
-  sfx(n === 2 ? (cs[0] > cs[1] ? 'win' : cs[0] < cs[1] ? 'lose' : 'draw') : me === 1 ? (solo ? 'win' : 'draw') : 'lose');
+  resultAudioStart(resultOutcome(R)); // v0.32 勝敗ジングル(1回)→終了後に共通リザルトBGMへ移行(無効・失敗時は即リザルトBGM)
   updateHUD(); // 上部ゲージの非表示もここで解除
 }
 function stageDetail() {
@@ -3350,6 +3363,7 @@ const canRematch = () => phase === 'result' && rs && clock - rs.detailClock >= R
 function clearResultFx() {
   RESULT = null; rs = null;
   resStop();
+  jingleStop(); // v0.32 リザルト離脱・再戦時に再生中の勝敗ジングルを確実に停止
   if (resBus) { try { resBus.disconnect(); } catch (_) {} resBus = null; }
   const b = $('banner'); b.style.display = 'none'; b.classList.remove('pre', 'lit', 'res', 'hasTaunt');
   for (const id of ['bnWin', 'bnMe', 'bnSub', 'bnDetail', 'rGauge']) $(id).innerHTML = '';
@@ -3589,7 +3603,7 @@ window.addEventListener('resize', layout);
 const isMenu = name => name === 'title' || name === 'mode' || name === 'select' || name === 'debug' || name === 'howto' || name === 'news' || name === 'credit'; // v0.25 howto:あそびかた、news:更新履歴、credit:クレジット
 const TITLE_SUB = ['howto', 'news', 'credit']; // v0.25 タイトルから開いて、タイトルへ戻るだけの画面(行き来で試合の状態を作り直さない)
 function showScreen(name) {
-  bgmStop(0.3); // v0.24 タイトル・キャラ選択などへ移るときは BGM を止める
+  jingleStop(); // v0.32 画面遷移時にリザルトジングルを停止
   if (isMenu(name)) exitDebug(); // デバッグ対戦から出るときは、通常の対戦の設定に戻す
   $('title').style.display = name === 'title' ? 'block' : 'none';
   $('mode').style.display = name === 'mode' ? 'block' : 'none';
@@ -3608,6 +3622,10 @@ function showScreen(name) {
   if (name === 'mode') buildMode();
   if (name === 'select') buildSelect();
   if (name === 'debug') buildDebug();
+  // v0.32 画面別 BGM(同一 BGM を使う画面間では再生位置を維持、別 BGM へは短時間フェード切替、対戦遷移時は停止)
+  const sk = screenBgmKey(name);
+  if (sk) bgmSetLoop(sk, BGM.fadeSwitch);
+  else bgmStop(BGM.fadeSwitch);
 }
 /* ===== v0.14 ステージ選択 =====
    名前・大きさ・地形の小さな絵・説明を並べた一覧(別の画面)。選ぶと閉じて呼び出し元に知らせる。
@@ -4216,7 +4234,7 @@ window.addEventListener('keydown', e => { // あそびかたの画面では Esc 
    RELEASE_VERSION: 公開バージョン(3桁方式。タイトル画面・プレイヤー向け更新履歴・DEBUG/CSV で使用。公開単位でのみ更新)
    RELEASE_NOTES: プレイヤー画面(#news)に表示する公開バージョン単位の更新履歴(公開日は実際の公開日に設定)
    CHANGELOG: 従来の開発バージョン単位の履歴(開発資料として保持) */
-const APP_VERSION = '0.31';
+const APP_VERSION = '0.32';
 const RELEASE_VERSION = '0.2.0';
 const RELEASE_NOTES = [
   { ver: '0.2.0', date: '2026-12-07', items: [
@@ -4233,6 +4251,11 @@ const RELEASE_NOTES = [
   ] },
 ];
 const CHANGELOG = [
+  { ver: '0.32', date: '2026-12-07', items: [
+    'タイトル・キャラクター選択・リザルトなどの各画面に BGM を追加しました。',
+    '対戦 BGM を全 5 曲にし、試合ごとにシャッフル再生されるようにしました。',
+    'リザルト画面に勝利・敗北・引き分けのジングルを追加しました。',
+  ] },
   { ver: '0.31', date: '2026-12-07', items: [
     'アイテムを取りやすくするため、上下左右の取得判定を広げました。',
     '通常の対戦時間を 90 秒固定にしました。',
@@ -4302,16 +4325,15 @@ $('bnTitle').onclick = () => showScreen('title');
 
 // ===== 6c. 入力 =====
 const app = $('app'), fireBtn = $('fireBtn'), ptrs = new Map();
-const STICK_R = 50, STICK_DEAD = 6, STICK_CURVE = 1.35, STICK_AXIS_SIN = Math.sin(18 * Math.PI / 180) + 1e-9;
-// v0.31 方式Aスティックの出力計算(デッドゾーン・緩やかな感度カーブ・±18°以内の軸補助。PCマウスドラッグにも正式採用、PC主操作はキーボード。コア/CPU/方式B・C無変更)
+const STICK_R = 50, STICK_DEAD = 6, STICK_AXIS_SIN = Math.sin(18 * Math.PI / 180) + 1e-9;
+// v0.31 方式Aスティックの出力計算(デッドゾーン6px以内は停止・範囲外は常に最大入力速度(長さ1)・±18°以内の軸補助。PCマウスドラッグにも正式採用、PC主操作はキーボード。コア/CPU/方式B・C無変更)
 function stickVector(dx, dy) {
   const d = Math.hypot(dx, dy);
-  if (d <= STICK_DEAD) return { vx: 0, vy: 0, l: d, ux: d ? dx / d : 0, uy: d ? dy / d : 0 };
-  const t = Math.min(1, (d - STICK_DEAD) / (STICK_R - STICK_DEAD)), k = Math.pow(t, STICK_CURVE);
+  if (d <= STICK_DEAD + 1e-9) return { vx: 0, vy: 0, l: d, ux: d ? dx / d : 0, uy: d ? dy / d : 0 };
   let ux = dx / d, uy = dy / d;
   if (Math.abs(uy) <= STICK_AXIS_SIN) { ux = Math.sign(ux); uy = 0; }
   else if (Math.abs(ux) <= STICK_AXIS_SIN) { ux = 0; uy = Math.sign(uy); }
-  return { vx: ux * k, vy: uy * k, l: Math.min(d, STICK_R), ux: dx / d, uy: dy / d };
+  return { vx: ux, vy: uy, l: Math.min(d, STICK_R), ux: dx / d, uy: dy / d };
 }
 function showStick(on, x, y, kx, ky) {
   const b = $('stickBase'), k = $('stickKnob'); b.style.display = k.style.display = on ? 'block' : 'none';
@@ -4433,7 +4455,7 @@ function buildSettings() {
 }
 // from: 'title'(閉じるとタイトルへ) / 'battle'(対戦は一時停止。閉じると盤面をリセットし、カウントダウンからやり直す)
 function openSettings(from) {
-  bgmStop(0.3); // v0.24 対戦中に設定を開くと対戦は止まり、閉じると最初からやり直すので、BGM も止める
+  if (from === 'battle') { jingleStop(); bgmStop(0.3); } // v0.24/v0.32 対戦中に設定を開いたときは停止。タイトル・DEBUGからはOP曲を継続
   setFrom = from; releaseInputs(); buildSettings();
   const dbg = DEBUG.on && from === 'battle';
   $('setTitle').textContent = dbg ? 'オプション・ルール(DEBUG)' : 'オプション';
@@ -4448,10 +4470,53 @@ $('setToTitle').onclick = () => { $('settings').style.display = 'none'; showScre
 $('btnReset').onclick = () => { ensureAudio(); if (!isMenu(phase)) newMatch(); };
 
 // ===== 効果音・振動 =====
-let actx = null, noiseBuf = null;
+let actx = null, noiseBuf = null, bgmInterrupted = false;
+function attachAudioStateListener(ctx) {
+  if (!ctx || ctx._tcStateBound) return;
+  ctx._tcStateBound = true;
+  try {
+    ctx.addEventListener('statechange', () => {
+      if (ctx !== actx) return;
+      if (ctx.state === 'running') {
+        const was = bgmInterrupted;
+        bgmInterrupted = false;
+        if (typeof bgmSyncOnUnlock === 'function') bgmSyncOnUnlock(was || true);
+      } else if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+        bgmInterrupted = true;
+      }
+    });
+  } catch (_) {}
+}
 function ensureAudio() {
-  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); noiseBuf = actx.createBuffer(1, actx.sampleRate * .4, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (_) { actx = null; } }
-  if (actx && actx.state === 'suspended') actx.resume();
+  if (!actx) {
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      attachAudioStateListener(actx);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * .4, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (_) { actx = null; }
+  }
+  if (!actx) return;
+  if (actx.state === 'running') {
+    const was = bgmInterrupted;
+    bgmInterrupted = false;
+    if (typeof bgmSyncOnUnlock === 'function') bgmSyncOnUnlock(was);
+  } else if (actx.state !== 'closed') {
+    bgmInterrupted = true;
+    // suspended および iOS Safari 等の interrupted 状態からの復旧を試行(自動再開拒否時は例外を握りつぶし次のユーザー操作で再試行)
+    try {
+      const p = actx.resume();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (actx && actx.state === 'running') {
+            bgmInterrupted = false;
+            if (typeof bgmSyncOnUnlock === 'function') bgmSyncOnUnlock(true);
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
 }
 // at: 何秒後に鳴らすか、dest: 出力先(結果発表の音は resBus に流し、片付けのときに切り離して止める)
 function tone(type, f0, f1, dur, vol, at = 0, dest = actx.destination) {
@@ -4495,89 +4560,567 @@ function sfx(kind, v = 1) {
     tone('sine', 320, 70, .25, .35 * v);
   }
 }
-// ===== BGM(v0.24 / v0.28 外部ファイル化) =====
-/* 対戦中の BGM。v0.28 から ASSETS.bgm の外部ファイル(相対パス:assets/bgm/battle.mp3 等)を fetch で読み込む。
-   ・将来の 60秒・120秒対戦 BGM やタイトル BGM の追加に備え、曲 URL ごとにデコード結果をキャッシュする
-   ・START! で頭から鳴らし、FINISH!(試合終了)で fadeOut 秒かけて小さくして止める。カウントダウン中は鳴らさず先読みだけ行う
-   ・試合時間が曲より loopOver 秒以上長いとき(120秒)は頭に戻って繰り返す。そうでなければ1回だけ(60秒は途中で FINISH! になり止める)
-   ・曲の音が終わる位置(bgmEnd。読み込んだときに測る:0.1秒ごとの音の大きさが、曲全体の平均より endDb 以上小さくなる手前)が試合時間より少し短いとき(fitMax 秒まで)は、
-     少しゆっくり再生して、曲の終わりを FINISH! にそろえる(速さ = bgmEnd ÷ 試合時間。音もわずかに低くなる)。
-     いまの曲は音が約86.4秒で終わる(ファイルは88.9秒。後ろは余韻と無音)ので、90秒の試合では約0.96倍(開発者の判断:ゆっくり再生でそろえる)
-   ・やり直し・設定を開く・タイトルへ戻るときは止める。画面が隠れている間(試合も止まる)は一時停止する
-   ・オプション「BGM」がなしなら鳴らさない。効果音とは別に切り替えられる
-   ・曲の読み込みやデコードに失敗しても例外で止めず、BGM 無しで対戦を続行する
-   ・試合の中身(core)には入れない(自動対戦の Worker には渡さない) */
-const BGM = { vol: 0.35, fadeIn: 0.05, fadeOut: 0.8, loopOver: 5, fitMax: 8, endDb: 6 }; // loopOver:試合時間が曲よりこの秒数以上長いときだけ繰り返す(90秒の試合で約89秒の曲の頭が少しだけ流れるのを避ける)
-const bgmCache = new Map(); // url -> { buf, end, loading, failed }
-let bgmCurUrl = null, bgmEnd = 0; // 現在の曲 URL と音が終わる位置(秒)
-let bgmBuf = null, bgmLoading = false, bgmSrc = null, bgmGain = null, bgmWant = false, bgmT0 = 0, bgmPausedAt = -1;
+// ===== BGM・ジングル(v0.24 基盤 / v0.28 外部ファイル化 / v0.32 画面別BGM・対戦5曲シャッフル・勝敗ジングル) =====
+/* ・画面別 BGM(ループ): タイトル/モード選択/あそびかた(およびタイトル配下)は OP 曲、キャラ選択/ステージ選択はセレクト曲、リザルトは勝敗ジングル終了後にリザルト曲
+   ・同一 BGM を使う画面間では再生位置を維持し、異なる BGM へは短時間フェードで切り替える
+   ・対戦 BGM(全5曲・非ループ): 独立乱数でシャッフルして順番再生し、全曲消化後に再シャッフル(シャッフル前後を含め同曲の連続再生を防止)
+   ・対戦 BGM の再生時間調整(v0.24 再利用): 曲ごとに実演奏終了位置(bgmMeasureEnd)と調整速度(bgmRateFor)を管理し、82秒≦終了位置＜90秒の範囲で90秒試合に合わせる
+   ・リザルトジングル(勝利/敗北/引き分け・1回再生): 効果音 ON/OFF に連動。終了後に共通リザルト BGM へ移行。無効・読み込み失敗時は待機せず即リザルト BGM へ移行
+   ・BGM ON/OFF は全画面 BGM に適用。音量基準 0.35 に対し trackVol / jingleTrackVol で曲ごとの個別調整が可能
+   ・読み込み失敗時・自動再生制限下でもゲーム進行を止めない。試合の中身(core・Worker・ゲーム乱数)とは完全分離 */
+const BGM = {
+  vol: 0.35,          // BGM 基準音量(既存 Festival Showdown で実機確認済み)
+  jingleVol: 0.40,    // リザルトジングル基準音量(効果音設定に連動)
+  fadeIn: 0.05,       // 対戦 BGM 開始フェードイン
+  fadeOut: 0.8,       // FINISH! 時の既存フェードアウト
+  fadeSwitch: 0.28,   // 画面切替時の短時間フェード
+  fadeResultIn: 0.35, // ジングル終了後のリザルト BGM フェードイン
+  jingleWaitMs: 1000, // 結果公開後のジングル読み込み待機上限(ms。超過時はジングルをスキップしリザルトBGMへ移行)
+  battleCacheMax: 2,  // デコード済み対戦 BGM の最大保持数(再生中・フェード中・読み込み中は保護)
+  resyncDrift: 0.35,  // 画面表示中の音声中断→復帰時に、試合経過とのズレがこの秒数を超えたら正しい位置から再同期する
+  loopOver: 5,        // v0.24 既存速度調整条件用
+  fitMax: 8,          // v0.24 既存: 実演奏終了位置が試合時間より fitMax 秒まで短いとき速度調整(90秒時は82〜90秒)
+  endDb: 6,           // v0.24 既存: 全体平均から 6dB 以上落ちた手前を実演奏終了位置とする
+  // 曲ごとの個別音量倍率(実演奏 RMS 差を基準曲 Festival Showdown -19.07 dBFS に軽く均した初期値。実機でここだけで調整可能)
+  trackVol: {
+    op: 1.00,
+    select: 0.92,
+    result: 0.88,
+    festival: 1.00,
+    victoryRiff: 1.00,
+    dokkan: 1.03,
+    fireworksFinale: 0.90,
+    pixelShowdown: 0.90,
+  },
+  jingleTrackVol: {
+    win: 1.00,
+    lose: 0.98,
+    draw: 0.88,
+  },
+};
+const bgmCache = new Map(); // url -> { buf, end, loading, promise, usedAt }
+const bgmFading = new Set(); // フェードアウト中の旧ノード群(終了時に必ず disconnect して解放)
+let bgmQueue = [], bgmLastBattleId = null, bgmCurBattle = null;
+let bgmCurUrl = null, bgmEnd = 0, bgmBuf = null, bgmLoading = false;
+let bgmSrc = null, bgmGain = null, bgmActive = null, bgmTarget = null, bgmWant = false;
+let bgmT0 = 0, bgmPausedAt = -1, bgmPaused = null, bgmPlaySeq = 0, bgmMatchSeq = 0, bgmUseSeq = 0;
+let jingleSeq = 0, jingleActive = null, jinglePending = false, jingleTimer = null;
+
+// 選曲専用の完全独立乱数(ゲームの S.rng / st.itemRng / Math.random に一切触れない)
+let _bgmSeed = (Date.now() ^ 0x5f3759df) >>> 0;
+function bgmRandFloat() {
+  try {
+    if (window.crypto && crypto.getRandomValues) {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return a[0] / 4294967296;
+    }
+  } catch (_) {}
+  _bgmSeed = (Math.imul(_bgmSeed, 1664525) + 1013904223) >>> 0;
+  return _bgmSeed / 4294967296;
+}
+function bgmBattleList() {
+  const list = Array.isArray(ASSETS.bgm.battleList) && ASSETS.bgm.battleList.length
+    ? ASSETS.bgm.battleList.filter(x => x && x.url)
+    : (ASSETS.bgm.battle ? [{ id: 'festival', name: 'Festival Showdown', url: ASSETS.bgm.battle }] : []);
+  return list;
+}
+function bgmPickNextBattle() {
+  bgmMatchSeq++;
+  const list = bgmBattleList();
+  if (!list.length) { bgmCurBattle = null; return null; }
+  if (bgmQueue.length === 0) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(bgmRandFloat() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    // シャッフル境界での連続再生を確実に避ける
+    if (arr.length > 1 && bgmLastBattleId && arr[0].id === bgmLastBattleId) {
+      const j = 1 + Math.floor(bgmRandFloat() * (arr.length - 1));
+      const tmp = arr[0]; arr[0] = arr[j]; arr[j] = tmp;
+    }
+    bgmQueue = arr;
+  }
+  bgmCurBattle = bgmQueue.shift();
+  bgmLastBattleId = bgmCurBattle.id;
+  return bgmCurBattle;
+}
 function bgmBattleUrl() {
   const t = RULES.time || 90;
-  return (t === 60 && ASSETS.bgm.battle60) || (t === 120 && ASSETS.bgm.battle120) || ASSETS.bgm.battle || null;
+  if (t === 60 && ASSETS.bgm.battle60) return ASSETS.bgm.battle60;
+  if (t === 120 && ASSETS.bgm.battle120) return ASSETS.bgm.battle120;
+  if (!bgmCurBattle) bgmPickNextBattle();
+  return (bgmCurBattle && bgmCurBattle.url) || ASSETS.bgm.battle || null;
+}
+function bgmBattleKey() {
+  const url = bgmBattleUrl();
+  const hit = bgmBattleList().find(x => x.url === url);
+  return hit ? hit.id : 'festival';
+}
+function bgmVolFor(key) { return BGM.vol * (BGM.trackVol[key] ?? 1); }
+function jingleVolFor(kind) { return BGM.jingleVol * (BGM.jingleTrackVol[kind] ?? 1); }
+function jingleUrlFor(kind) { return kind === 'win' ? ASSETS.se.jingleWin : kind === 'lose' ? ASSETS.se.jingleLose : kind === 'draw' ? ASSETS.se.jingleDraw : null; }
+function screenBgmKey(name) {
+  if (name === 'title' || name === 'mode' || name === 'howto' || name === 'news' || name === 'credit' || name === 'debug') return 'op';
+  if (name === 'select') return 'select';
+  return null;
+}
+function isLabOpen() { const el = $('lab'); return !!(el && el.classList.contains('on')); }
+function audioCanRun() { return !!(actx && actx.state === 'running'); }
+function isBattleUrl(url) {
+  if (!url) return false;
+  return url === ASSETS.bgm.battle || url === ASSETS.bgm.battle60 || url === ASSETS.bgm.battle120
+    || bgmBattleList().some(x => x.url === url);
+}
+function bgmHasLoading() {
+  for (const e of bgmCache.values()) if (e.loading) return true;
+  return false;
+}
+function bgmBattleOffset() { return (S && typeof S.t === 'number') ? Math.max(0, S.t) : Math.max(0, clock - bgmT0); }
+function isResultRevealed() { return (phase === 'result' || (phase === 'finish' && !!(rs && rs.revealed))) && !settingsOpen(); }
+function bgmTargetMatchesCurrent(t = bgmTarget) {
+  if (!t || isLabOpen()) return false;
+  if (t.mode === 'battle') {
+    return phase === 'play' && !!S && S.started && !S.ended && !settingsOpen()
+      && (t.matchId == null || t.matchId === bgmMatchSeq);
+  }
+  if (t.mode === 'loop') {
+    if (t.key === 'result') return isResultRevealed();
+    return screenBgmKey(phase) === t.key && !(settingsOpen() && setFrom === 'battle');
+  }
+  return false;
 }
 function bgmEntry(url) {
   if (!url) return null;
   let e = bgmCache.get(url);
-  if (!e) { e = { buf: null, end: 0, loading: false, failed: false }; bgmCache.set(url, e); }
+  if (!e) { e = { buf: null, end: 0, loading: false, promise: null, usedAt: 0 }; bgmCache.set(url, e); }
   return e;
 }
-function bgmLoad(url = bgmBattleUrl()) {
-  if (!url || !actx) return;
-  const e = bgmEntry(url);
-  if (e.buf) { if (url === bgmCurUrl) { bgmBuf = e.buf; bgmEnd = e.end; } return; }
-  if (e.loading || e.failed) return;
-  e.loading = true; bgmLoading = true;
-  fetch(url)
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-    .then(ab => actx.decodeAudioData(ab))
-    .then(b => {
-      e.buf = b; e.end = bgmMeasureEnd(b); e.loading = false; bgmLoading = false;
-      if (bgmCurUrl === url) { bgmBuf = e.buf; bgmEnd = e.end; if (bgmWant && !bgmSrc) bgmStart(clock - bgmT0); }
-    })
-    .catch(() => { e.loading = false; e.failed = true; bgmLoading = false; });
+// デコード済み対戦 BGM キャッシュを原則 battleCacheMax(2) 曲以下に整理(再生中・フェード中・ターゲット・選曲中・読み込み中は保護)
+function bgmPruneBattleCache() {
+  const maxN = Math.max(1, BGM.battleCacheMax || 2);
+  const keep = new Set();
+  if (bgmActive && bgmActive.url) keep.add(bgmActive.url);
+  for (const rec of bgmFading) if (rec && rec.url) keep.add(rec.url);
+  if (bgmTarget && bgmTarget.url) keep.add(bgmTarget.url);
+  if (bgmCurBattle && bgmCurBattle.url) keep.add(bgmCurBattle.url);
+  const loaded = [];
+  for (const [url, e] of bgmCache.entries()) {
+    if (e.loading) keep.add(url);
+    if (e.buf && isBattleUrl(url)) loaded.push({ url, e });
+  }
+  if (loaded.length <= maxN) return;
+  loaded.sort((a, b) => (a.e.usedAt || 0) - (b.e.usedAt || 0));
+  let curCount = loaded.length;
+  for (const { url, e } of loaded) {
+    if (curCount <= maxN) break;
+    if (keep.has(url)) continue;
+    e.buf = null; e.end = 0; e.usedAt = 0;
+    bgmCache.delete(url);
+    if (bgmCurUrl === url) { bgmBuf = null; bgmEnd = 0; }
+    curCount--;
+  }
 }
-function bgmPreload() {
-  if (RULES.bgm !== 'on') return;
-  const url = bgmBattleUrl(); if (!url) return;
-  bgmCurUrl = url;
-  if (actx) bgmLoad(url);
-}
-// 曲の音が終わる位置(秒):0.1秒ごとの音の大きさ(RMS)が、曲全体の平均より BGM.endDb 以上小さくない最後の区間の終わり
+// 曲の音が終わる位置(秒):0.1秒ごとの音の大きさ(RMS)が、曲全体の平均より BGM.endDb 以上小さくない最後の区間の終わり(v0.24 既存アルゴリズム)
 function bgmMeasureEnd(b) {
   const sr = b.sampleRate, ch = [...Array(b.numberOfChannels)].map((_, k) => b.getChannelData(k)), w = Math.floor(sr * 0.1), n = Math.floor(ch[0].length / w), r = new Float64Array(n);
+  if (n <= 0) return b.duration;
   let tot = 0; for (let j = 0; j < n; j++) { let s = 0; for (const d of ch) for (let i = j * w; i < (j + 1) * w; i += 4) s += d[i] * d[i]; r[j] = s; tot += s; }
   const th = tot / n * Math.pow(10, -BGM.endDb / 10); let j = n - 1; while (j > 0 && r[j] < th) j--;
   return Math.min(b.duration, (j + 1) * 0.1);
 }
-// 再生の速さ:曲の音の終わりが試合時間より少し短いときだけ、ゆっくりにして FINISH! にそろえる(それ以外は1)
-function bgmRate() { const T = RULES.time || 90, E = bgmEnd || (bgmBuf ? bgmBuf.duration : 0); return E > 0 && T > E && T - E <= BGM.fitMax && T <= bgmBuf.duration + BGM.loopOver ? E / T : 1; }
-function bgmStart(offset) {
-  if (!actx || !bgmBuf || RULES.bgm !== 'on') return;
-  const D = bgmBuf.duration, loop = (RULES.time || 90) > D + BGM.loopOver, rate = loop ? 1 : bgmRate(), at = offset * rate; // at:曲の中の位置(試合の経過 × 速さ)
+// 対戦曲の再生速度(v0.24 既存アルゴリズム):実演奏終了位置が試合時間より少し短いとき(fitMax=8秒まで)だけゆっくり再生して FINISH! にそろえる
+function bgmRateFor(e, T = RULES.time || 90) {
+  if (!e || !e.buf) return 1;
+  const D = e.buf.duration, E = e.end || D;
+  return E > 0 && T > E && T - E <= BGM.fitMax && T <= D + BGM.loopOver ? E / T : 1;
+}
+function bgmRate() {
+  const e = bgmCurUrl ? bgmCache.get(bgmCurUrl) : null;
+  if (e && e.buf) return bgmRateFor(e, RULES.time || 90);
+  const T = RULES.time || 90, E = bgmEnd || (bgmBuf ? bgmBuf.duration : 0), D = bgmBuf ? bgmBuf.duration : 0;
+  return E > 0 && T > E && T - E <= BGM.fitMax && T <= D + BGM.loopOver ? E / T : 1;
+}
+function audioLoadUrl(url, measureEnd = true) {
+  if (!url || !actx) return Promise.resolve(null);
+  const e = bgmEntry(url);
+  if (e.buf) { e.usedAt = ++bgmUseSeq; return Promise.resolve(e); }
+  // 読み込み中は同一 Promise を共有し多重取得を防止。過去の失敗は永続キャッシュせず次回必要時に再取得可能とする
+  if (e.promise) return e.promise;
+  e.loading = true; bgmLoading = true;
+  const p = fetch(url)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    .then(ab => actx.decodeAudioData(ab))
+    .then(b => {
+      e.buf = b; e.end = measureEnd ? bgmMeasureEnd(b) : b.duration; e.usedAt = ++bgmUseSeq;
+      e.loading = false; e.promise = null; bgmLoading = bgmHasLoading();
+      if (bgmCurUrl === url) { bgmBuf = e.buf; bgmEnd = e.end; }
+      if (isBattleUrl(url)) bgmPruneBattleCache();
+      return e;
+    })
+    .catch(() => {
+      e.loading = false; e.promise = null; bgmLoading = bgmHasLoading();
+      if (!e.buf) bgmCache.delete(url);
+      return null;
+    });
+  e.promise = p;
+  return p;
+}
+function bgmLoad(url = bgmBattleUrl()) { return audioLoadUrl(url, true); }
+function bgmPreload() {
+  if (RULES.bgm !== 'on') return;
+  const url = bgmBattleUrl(); if (!url) return;
+  bgmCurUrl = url;
+  if (actx) audioLoadUrl(url, true);
+}
+function bgmDisconnectNode(rec) {
+  if (!rec) return;
+  bgmFading.delete(rec);
+  try { rec.src.onended = null; } catch (_) {}
+  try { rec.src.disconnect(); } catch (_) {}
+  try { rec.gain.disconnect(); } catch (_) {}
+  if (rec.url && isBattleUrl(rec.url)) bgmPruneBattleCache();
+}
+function bgmFadeOutActive(fade = BGM.fadeSwitch) {
+  const rec = bgmActive;
+  bgmActive = null; bgmSrc = null; bgmGain = null;
+  if (!rec || !actx) return;
+  const t = actx.currentTime, f = Math.max(0.02, fade);
+  bgmFading.add(rec);
+  try {
+    rec.src.onended = () => bgmDisconnectNode(rec);
+    rec.gain.gain.cancelScheduledValues(t);
+    rec.gain.gain.setValueAtTime(rec.gain.gain.value, t);
+    rec.gain.gain.linearRampToValueAtTime(0, t + f);
+    rec.src.stop(t + f + 0.04);
+  } catch (_) { bgmDisconnectNode(rec); }
+}
+function bgmStartNode(e, { mode, key, url, vol, offset = 0, fadeIn = BGM.fadeSwitch, seq, matchId }) {
+  if (!audioCanRun() || !e || !e.buf || RULES.bgm !== 'on' || isLabOpen() || document.hidden) return;
+  if (seq !== bgmPlaySeq) return;
+  if (!bgmTargetMatchesCurrent({ mode, key, url, matchId })) return;
+  const D = e.buf.duration;
+  if (D <= 0) return;
+  const isBattle = mode === 'battle';
+  const loop = !isBattle; // v0.32 対戦曲はループしない。対戦以外の画面BGMはループ再生
+  const rate = isBattle ? bgmRateFor(e, RULES.time || 90) : 1;
+  const at = isBattle ? Math.max(0, offset) * rate : ((offset % D) + D) % D;
   if (!loop && at >= D) return;
-  const s = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime;
-  s.buffer = bgmBuf; s.loop = loop; s.playbackRate.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM.vol, t + BGM.fadeIn);
-  s.connect(g).connect(actx.destination); s.start(t, loop ? at % D : at);
-  bgmSrc = s; bgmGain = g;
+  e.usedAt = ++bgmUseSeq;
+  bgmFadeOutActive(Math.min(0.08, fadeIn));
+  const s = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime, fi = Math.max(0.02, fadeIn);
+  s.buffer = e.buf; s.loop = loop; s.playbackRate.value = rate;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + fi);
+  s.connect(g).connect(actx.destination);
+  const rec = { src: s, gain: g, mode, key, url, rate, startedAt: t, startOffset: at, duration: D };
+  s.onended = () => {
+    if (bgmActive === rec) { bgmActive = null; bgmSrc = null; bgmGain = null; }
+    bgmDisconnectNode(rec);
+  };
+  s.start(t, at);
+  bgmActive = rec; bgmSrc = s; bgmGain = g;
+  bgmCurUrl = url; bgmBuf = e.buf; bgmEnd = e.end;
+  if (isBattle) bgmPruneBattleCache();
+}
+function bgmSetLoop(key, fade = BGM.fadeSwitch, offset = 0) {
+  if (isLabOpen()) { bgmStop(0.15); return; }
+  const url = ASSETS.bgm[key];
+  if (!url) { bgmStop(fade); return; }
+  const vol = bgmVolFor(key);
+  const sameTarget = bgmTarget && bgmTarget.mode === 'loop' && bgmTarget.key === key && bgmTarget.url === url;
+  if (sameTarget) {
+    // 同一 BGM 画面間の遷移: 再生中・待機ロード中ならそのまま維持する
+    if (bgmActive && bgmActive.mode === 'loop' && bgmActive.key === key) return;
+    if (bgmPaused && bgmPaused.mode === 'loop' && bgmPaused.key === key && document.hidden) return;
+    const ce = bgmCache.get(url);
+    if (ce && ce.loading && RULES.bgm === 'on' && audioCanRun() && !document.hidden) return;
+  } else {
+    bgmFadeOutActive(fade);
+  }
+  bgmTarget = { mode: 'loop', key, url, vol };
+  bgmWant = true; bgmPausedAt = -1; bgmPaused = null; bgmCurUrl = url;
+  const seq = ++bgmPlaySeq;
+  if (RULES.bgm !== 'on' || !audioCanRun() || document.hidden) {
+    if (document.hidden && RULES.bgm === 'on') bgmPaused = { mode: 'loop', key, url, vol, offset };
+    return;
+  }
+  const e = bgmEntry(url);
+  if (e && e.buf) { bgmStartNode(e, { mode: 'loop', key, url, vol, offset, fadeIn: fade, seq }); return; }
+  audioLoadUrl(url, false).then(loaded => {
+    if (!loaded || seq !== bgmPlaySeq || RULES.bgm !== 'on' || isLabOpen()) return;
+    if (!bgmTargetMatchesCurrent()) return;
+    if (document.hidden) { bgmPaused = { mode: 'loop', key, url, vol, offset }; return; }
+    bgmStartNode(loaded, { mode: 'loop', key, url, vol, offset, fadeIn: fade, seq });
+  });
 }
 function bgmPlay(url = bgmBattleUrl()) {
-  bgmStop(0.05); bgmCurUrl = url; bgmWant = true; bgmT0 = clock; bgmPausedAt = -1;
-  if (!url) { bgmBuf = null; bgmEnd = 0; return; }
+  if (isLabOpen()) return;
+  jingleStop();
+  bgmFadeOutActive(0.05);
+  bgmPausedAt = -1; bgmPaused = null;
+  if (!url) { bgmTarget = null; bgmWant = false; bgmBuf = null; bgmEnd = 0; return; }
+  const key = bgmBattleKey(), vol = bgmVolFor(key), matchId = bgmMatchSeq;
+  bgmCurUrl = url; bgmTarget = { mode: 'battle', key, url, vol, matchId }; bgmWant = true; bgmT0 = clock;
+  const seq = ++bgmPlaySeq;
   if (!actx) ensureAudio();
+  if (RULES.bgm !== 'on') return;
   const e = bgmEntry(url);
-  if (e && e.buf) { bgmBuf = e.buf; bgmEnd = e.end; bgmStart(0); }
-  else { bgmBuf = null; bgmEnd = 0; bgmLoad(url); }
+  if (e && e.buf) {
+    bgmBuf = e.buf; bgmEnd = e.end;
+    if (audioCanRun() && !document.hidden) bgmStartNode(e, { mode: 'battle', key, url, vol, offset: bgmBattleOffset(), fadeIn: BGM.fadeIn, seq, matchId });
+    return;
+  }
+  bgmBuf = null; bgmEnd = 0;
+  audioLoadUrl(url, true).then(loaded => {
+    if (!loaded || seq !== bgmPlaySeq || !bgmWant || RULES.bgm !== 'on' || isLabOpen()) return;
+    if (!bgmTargetMatchesCurrent({ mode: 'battle', key, url, matchId })) return;
+    if (document.hidden) { bgmPausedAt = clock; bgmPaused = { mode: 'battle', key, url, vol, matchId, offset: bgmBattleOffset() }; return; }
+    if (audioCanRun()) bgmStartNode(loaded, { mode: 'battle', key, url, vol, offset: bgmBattleOffset(), fadeIn: BGM.fadeIn, seq, matchId });
+  });
 }
 function bgmStop(fade = 0.3) {
-  bgmWant = false; bgmPausedAt = -1; if (!bgmSrc || !actx) { bgmSrc = null; return; }
-  const s = bgmSrc, g = bgmGain, t = actx.currentTime; bgmSrc = bgmGain = null;
-  try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + 0.05); } catch (_) {}
+  bgmWant = false; bgmTarget = null; bgmPausedAt = -1; bgmPaused = null; bgmPlaySeq++;
+  bgmFadeOutActive(fade);
 }
-// 画面が隠れたら止め、戻ったら試合の経過(clock は隠れている間 進まない)に合わせた位置から続ける
+function bgmResumeTarget(fade = BGM.fadeSwitch) {
+  if (!bgmTarget) return;
+  if (!bgmTargetMatchesCurrent()) {
+    // 終了済み対戦や古い画面のターゲットを破棄し、誤再生を防止する
+    bgmTarget = null; bgmWant = false; bgmPaused = null; bgmPausedAt = -1;
+    return;
+  }
+  if (RULES.bgm !== 'on' || !audioCanRun() || document.hidden) return;
+  if (bgmActive || jingleActive || jinglePending) return;
+  const t = bgmTarget;
+  if (t.mode === 'loop') {
+    const off = (bgmPaused && bgmPaused.mode === 'loop' && bgmPaused.key === t.key) ? bgmPaused.offset : 0;
+    bgmPaused = null;
+    const seq = ++bgmPlaySeq;
+    const e = bgmEntry(t.url);
+    if (e && e.buf) bgmStartNode(e, { mode: 'loop', key: t.key, url: t.url, vol: t.vol, offset: off, fadeIn: fade, seq });
+    else audioLoadUrl(t.url, false).then(loaded => { if (loaded && seq === bgmPlaySeq && RULES.bgm === 'on' && !document.hidden && bgmTargetMatchesCurrent(t)) bgmStartNode(loaded, { mode: 'loop', key: t.key, url: t.url, vol: t.vol, offset: off, fadeIn: fade, seq }); });
+  } else if (t.mode === 'battle') {
+    const seq = ++bgmPlaySeq;
+    const e = bgmEntry(t.url);
+    if (e && e.buf) bgmStartNode(e, { mode: 'battle', key: t.key, url: t.url, vol: t.vol, offset: bgmBattleOffset(), fadeIn: BGM.fadeIn, seq, matchId: t.matchId });
+    else audioLoadUrl(t.url, true).then(loaded => { if (loaded && seq === bgmPlaySeq && RULES.bgm === 'on' && !document.hidden && bgmTargetMatchesCurrent(t)) bgmStartNode(loaded, { mode: 'battle', key: t.key, url: t.url, vol: t.vol, offset: bgmBattleOffset(), fadeIn: BGM.fadeIn, seq, matchId: t.matchId }); });
+  }
+}
+// 現在画面・状態に応じて BGM を復帰(#lab 復帰時などに使用)
+function bgmRestoreCurrent(fade = BGM.fadeSwitch) {
+  if (isLabOpen()) return;
+  const sk = screenBgmKey(phase);
+  if (sk) { bgmSetLoop(sk, fade); return; }
+  if (phase === 'play' && S && S.started && !S.ended && !settingsOpen()) {
+    const url = bgmBattleUrl();
+    if (!url) return;
+    const key = bgmBattleKey(), vol = bgmVolFor(key);
+    bgmCurUrl = url; bgmTarget = { mode: 'battle', key, url, vol, matchId: bgmMatchSeq }; bgmWant = true; bgmPaused = null;
+    if (RULES.bgm === 'on') {
+      if (!audioCanRun()) ensureAudio();
+      else bgmResumeTarget(BGM.fadeIn);
+    }
+    return;
+  }
+  // FINISH 直後〜勝敗表示前(phase==='finish' かつ !rs.revealed)はリザルト BGM を先行再生せず、正規の stageReveal() に任せる
+  if (isResultRevealed()) {
+    bgmSetLoop('result', BGM.fadeResultIn);
+  }
+}
+// 画面表示中の音声中断(visibilitychange を伴わない suspended/interrupted)から復帰した際に、対戦 BGM の再生位置ズレを検出・再同期する
+function bgmResyncAfterResume() {
+  if (!bgmActive || !actx || !audioCanRun() || isLabOpen() || document.hidden) return;
+  if (bgmTarget && !bgmTargetMatchesCurrent()) {
+    bgmStop(0.05);
+    return;
+  }
+  if (bgmActive.mode !== 'battle') return;
+  if (RULES.bgm !== 'on') { bgmFadeOutActive(0.05); return; }
+  const rec = bgmActive;
+  const curPos = rec.startOffset + Math.max(0, actx.currentTime - rec.startedAt) * rec.rate;
+  const wantOffset = bgmBattleOffset();
+  const wantPos = wantOffset * rec.rate;
+  if (Math.abs(wantPos - curPos) <= (BGM.resyncDrift || 0.35)) return; // 通常再生中・許容誤差内なら不要な再起動を行わない
+  if (wantPos >= rec.duration) { bgmFadeOutActive(0.05); return; }
+  const t = bgmTarget;
+  const e = bgmEntry(rec.url);
+  if (!e || !e.buf || !t || t.mode !== 'battle') return;
+  const seq = ++bgmPlaySeq;
+  bgmStartNode(e, { mode: 'battle', key: t.key, url: t.url, vol: t.vol, offset: wantOffset, fadeIn: BGM.fadeIn, seq, matchId: t.matchId });
+}
+// スマホブラウザ等の自動再生制限・バックグラウンド/表示中の中断復帰: AudioContext が running になった瞬間に待機中 BGM を再開または再同期
+function bgmSyncOnUnlock(fromResume = false) {
+  if (!audioCanRun() || isLabOpen() || document.hidden) return;
+  if (fromResume && bgmActive) { bgmResyncAfterResume(); return; }
+  if (bgmTarget && !bgmActive && !jingleActive && !jinglePending && RULES.bgm === 'on') bgmResumeTarget(BGM.fadeSwitch);
+}
+// オプション画面での BGM / 効果音 ON/OFF の即時反映
+function onAudioOptionChange(k, v) {
+  if (k === 'bgm') {
+    if (v !== 'on') { bgmFadeOutActive(0.2); bgmPaused = null; }
+    else {
+      ensureAudio();
+      if (!(settingsOpen() && setFrom === 'battle') && !jingleActive) {
+        if (!bgmTarget) {
+          const sk = screenBgmKey(phase);
+          if (sk) { bgmSetLoop(sk, BGM.fadeSwitch); return; }
+        }
+        bgmResumeTarget(BGM.fadeSwitch);
+      }
+    }
+  } else if (k === 'sound') {
+    if (v !== 'on' && (jingleActive || jinglePending)) {
+      const inRes = (phase === 'finish' || phase === 'result') && !settingsOpen() && !isLabOpen();
+      jingleStop();
+      if (inRes) bgmSetLoop('result', BGM.fadeResultIn);
+    }
+  }
+}
+// リザルト勝敗判定(プレイヤー側): 1対1・チーム戦・3〜4人戦すべてで既存の勝敗基準と一致
+function resultOutcome(R) {
+  if (!R) return 'draw';
+  const { cs, rk, n } = R, tops = topsOf(rk), solo = tops.length === 1, me = rk[0];
+  return n === 2 ? (cs[0] > cs[1] ? 'win' : cs[0] < cs[1] ? 'lose' : 'draw') : me === 1 ? (solo ? 'win' : 'draw') : 'lose';
+}
+function resultAudioPreload(kind) {
+  if (!actx || isLabOpen()) return;
+  if (RULES.sound === 'on') { const ju = jingleUrlFor(kind); if (ju) audioLoadUrl(ju, false); }
+  if (RULES.bgm === 'on' && ASSETS.bgm.result) audioLoadUrl(ASSETS.bgm.result, false);
+}
+function jingleStop() {
+  jingleSeq++;
+  jinglePending = false;
+  if (jingleTimer) { clearTimeout(jingleTimer); jingleTimer = null; }
+  const rec = jingleActive;
+  jingleActive = null;
+  if (!rec) return;
+  try { rec.src.onended = null; } catch (_) {}
+  try { rec.src.stop(); } catch (_) {}
+  try { rec.src.disconnect(); } catch (_) {}
+  try { rec.gain.disconnect(); } catch (_) {}
+}
+function resultAudioStart(kind) {
+  jingleStop();
+  if (isLabOpen()) return;
+  const seq = ++jingleSeq;
+  const goResultBgm = (invalidateSeq = false) => {
+    if (seq !== jingleSeq) return;
+    if (invalidateSeq) jingleSeq++; // タイムアウト超過後に遅れて読み込まれたジングルを絶対に再生させない
+    jinglePending = false;
+    if (jingleTimer) { clearTimeout(jingleTimer); jingleTimer = null; }
+    if (!isResultRevealed() || isLabOpen()) return;
+    bgmSetLoop('result', BGM.fadeResultIn);
+  };
+  const ju = jingleUrlFor(kind);
+  // 効果音 OFF またはジングル未設定・AudioContext 不可の場合は待機せず即リザルト BGM へ移行
+  if (RULES.sound !== 'on' || !ju || !audioCanRun() || document.hidden) {
+    goResultBgm(true);
+    return;
+  }
+  jinglePending = true;
+  const waitMs = Math.max(0, BGM.jingleWaitMs || 1000);
+  const waitStart = performance.now();
+  const playBuf = (e, checkDeadline = false) => {
+    if (seq !== jingleSeq) return;
+    if (checkDeadline && performance.now() - waitStart >= waitMs) { goResultBgm(true); return; }
+    jinglePending = false;
+    if (jingleTimer) { clearTimeout(jingleTimer); jingleTimer = null; }
+    if (!isResultRevealed() || isLabOpen()) return;
+    if (!e || !e.buf || RULES.sound !== 'on' || !audioCanRun() || document.hidden) { goResultBgm(true); return; }
+    try {
+      const s = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime;
+      s.buffer = e.buf; s.loop = false;
+      g.gain.setValueAtTime(jingleVolFor(kind), t);
+      s.connect(g).connect(actx.destination);
+      const rec = { src: s, gain: g, kind, seq };
+      jingleActive = rec;
+      s.onended = () => {
+        if (jingleActive === rec) jingleActive = null;
+        try { s.disconnect(); } catch (_) {}
+        try { g.disconnect(); } catch (_) {}
+        goResultBgm(false);
+      };
+      s.start(t, 0);
+    } catch (_) {
+      jingleActive = null;
+      goResultBgm(true);
+    }
+  };
+  const cached = bgmEntry(ju);
+  if (cached && cached.buf) { playBuf(cached, false); return; }
+  // 読み込み待機時間に上限(暫定 1 秒)を設け、超過したらジングルをスキップしてリザルト BGM へ移行(タイマー発火前でも完了時に経過時間を確認)
+  jingleTimer = setTimeout(() => {
+    jingleTimer = null;
+    goResultBgm(true);
+  }, waitMs);
+  audioLoadUrl(ju, false).then(loaded => playBuf(loaded, true));
+}
+// 画面が隠れたら止め、戻ったら元の位置から続ける(対戦中は試合経過 S.t に同期、ループBGMは一時停止位置から再開。suspended/interrupted 復旧対応)
 function bgmVisible(on) {
-  if (!on) { if (bgmSrc) { const w = bgmWant, t0 = bgmT0; bgmStop(0.05); bgmWant = w; bgmT0 = t0; bgmPausedAt = clock; } }
-  else if (bgmPausedAt >= 0 && bgmWant && phase === 'play') { bgmPausedAt = -1; bgmStart(clock - bgmT0); }
+  if (!on) {
+    if (jingleActive || jinglePending) {
+      jingleStop();
+      if ((phase === 'finish' || phase === 'result') && !settingsOpen() && !isLabOpen()) {
+        const url = ASSETS.bgm.result;
+        bgmTarget = url ? { mode: 'loop', key: 'result', url, vol: bgmVolFor('result') } : null;
+        bgmPaused = bgmTarget ? { ...bgmTarget, offset: 0 } : null;
+      }
+    }
+    if (bgmActive && actx) {
+      const rec = bgmActive;
+      const off = rec.mode === 'battle'
+        ? bgmBattleOffset()
+        : ((rec.startOffset + Math.max(0, actx.currentTime - rec.startedAt) * rec.rate) % rec.duration + rec.duration) % rec.duration;
+      bgmPaused = { mode: rec.mode, key: rec.key, url: rec.url, vol: bgmVolFor(rec.key), matchId: bgmTarget ? bgmTarget.matchId : undefined, offset: off };
+      bgmPausedAt = rec.mode === 'battle' ? clock : -1;
+      bgmFadeOutActive(0.05);
+    }
+  } else {
+    if (isLabOpen() || document.hidden) return;
+    if (bgmTarget && !bgmTargetMatchesCurrent()) {
+      bgmTarget = null; bgmWant = false; bgmPaused = null; bgmPausedAt = -1;
+      return;
+    }
+    if (bgmTarget && RULES.bgm === 'on' && !bgmActive && !jingleActive && !jinglePending) {
+      bgmPausedAt = -1;
+      if (actx && actx.state !== 'running') {
+        // suspended / interrupted の復旧を試み、拒否された場合は bgmTarget を保持して次のユーザー操作で再開する
+        ensureAudio();
+      } else if (audioCanRun()) {
+        bgmResumeTarget(bgmTarget.mode === 'battle' ? BGM.fadeIn : BGM.fadeSwitch);
+      }
+    }
+  }
 }
+// 自動再生制限・バックグラウンド中断からの解除フック(起動時に1回だけ登録し、イベントリスナー重複・リークを防止)
+(() => {
+  const onGesture = () => { if (!actx || actx.state !== 'running') ensureAudio(); };
+  for (const ev of ['pointerdown', 'touchstart', 'keydown', 'click']) {
+    document.addEventListener(ev, onGesture, { capture: true, passive: true });
+  }
+})();
+// テスト・計測用フック(ゲームコアには非公開)
+window.__bgm = {
+  BGM, bgmCache, bgmFading, bgmMeasureEnd, bgmRateFor, bgmRate, bgmBattleUrl, bgmPickNextBattle,
+  bgmSetLoop, bgmPlay, bgmStop, bgmVisible, bgmRestoreCurrent, bgmResyncAfterResume, bgmSyncOnUnlock,
+  bgmPruneBattleCache, isBattleUrl, isResultRevealed,
+  audioLoadUrl, resultOutcome, resultAudioStart, jingleStop, screenBgmKey, bgmTargetMatchesCurrent,
+  getState: () => ({
+    target: bgmTarget ? { ...bgmTarget } : null,
+    active: bgmActive ? { mode: bgmActive.mode, key: bgmActive.key, url: bgmActive.url, rate: bgmActive.rate, startOffset: bgmActive.startOffset, duration: bgmActive.duration } : null,
+    jingle: jingleActive ? { kind: jingleActive.kind, seq: jingleActive.seq } : null,
+    jinglePending,
+    fadingCount: bgmFading.size,
+    queue: bgmQueue.map(x => x.id),
+    lastBattleId: bgmLastBattleId,
+    curBattle: bgmCurBattle ? { ...bgmCurBattle } : null,
+    actxState: actx ? actx.state : null,
+    battleCachedUrls: [...bgmCache.entries()].filter(([u, e]) => e.buf && isBattleUrl(u)).map(([u]) => u),
+    allCachedUrls: [...bgmCache.entries()].filter(([, e]) => e.buf).map(([u]) => u),
+  }),
+  resetQueue: () => { bgmQueue = []; bgmLastBattleId = null; bgmCurBattle = null; },
+};
 function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
 
 // ===== ループ =====
@@ -5218,6 +5761,7 @@ function labCsvCond() {
 }
 function openLab() {
   $('lab').classList.add('on');
+  jingleStop(); bgmStop(0.15); // v0.32 性能検証画面では BGM・ジングルを止める
   if (!$('labStyle').options.length) { $('labStyle').add(new Option('既存CPU', 'legacy')); for (const [k, s] of Object.entries(CPU_STYLES)) $('labStyle').add(new Option(`${s.label}(${s.group})`, k)); }
   if (!$('labStat').options.length) for (const k of PERF_KEYS) $('labStat').add(new Option(`${PERF[k].label}(${PERF[k].lv.join(' / ')}${PERF[k].unit})`, k));
   if (!$('labWorkers').value) $('labWorkers').value = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1));
@@ -5230,7 +5774,7 @@ function initLab() {
   $('labRun').onclick = labStart;
   $('labStop').onclick = () => { if (!lab.running) return; labFinish(); $('labStatus').textContent += '(途中で停止)'; };
   $('labCsvMatch').onclick = labCsvMatch; $('labCsvCond').onclick = labCsvCond;
-  $('labExit').onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); $('lab').classList.remove('on'); };
+  $('labExit').onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); $('lab').classList.remove('on'); bgmRestoreCurrent(BGM.fadeSwitch); };
   const chk = () => { if (location.hash === '#lab') openLab(); };
   window.addEventListener('hashchange', chk); chk();
 }
