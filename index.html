@@ -1130,8 +1130,40 @@
     .setupStageCard canvas, .setupStageCard .stRnd { width: 72px; height: 72px; }
     .setupStageNm { font-size: 17px; }
   }
-  #settings { position: fixed; inset: 0; background: rgba(10,12,20,.95); display: none; overflow-y: auto; touch-action: pan-y; z-index: 10; }
-  #settings .inner { max-width: 480px; margin: 0 auto; padding: 18px 16px 40px; }
+  /* v0.35 オプション画面(3タブ構成: PC/スマホ縦=上部タブ、スマホ横=左側タブ。タブ・閉じる常時表示、設定内容のみスクロール) */
+  #settings {
+    position: fixed; inset: 0; background: rgba(10,12,20,.95); display: none; overflow: hidden; z-index: 10;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
+  }
+  .setModal {
+    max-width: 560px; width: 100%; height: 100%; max-height: 100%; margin: 0 auto;
+    padding: 14px 16px 14px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+  }
+  .setHead { flex: 0 0 auto; }
+  .setMain { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .setTabs {
+    flex: 0 0 auto; display: flex; gap: 6px; padding: 4px; border-radius: 12px;
+    background: #171c28; border: 1px solid #2e374d;
+  }
+  .setTab {
+    flex: 1 1 0; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1.5px solid transparent;
+    border-radius: 9px; background: transparent; color: #a7b4cf; font: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; white-space: nowrap; transition: background-color .14s, color .14s, border-color .14s;
+  }
+  .setTab:hover { color: #eef1f8; background: rgba(127, 178, 255, .1); }
+  .setTab:focus-visible { outline: 2px solid #7fb2ff; outline-offset: 1px; }
+  .setTab.on { background: #2c3e66; border-color: #7fb2ff; color: #fff; box-shadow: 0 2px 8px rgba(45, 92, 180, .3); }
+  .setBody {
+    flex: 1 1 0; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden;
+    touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 4px 2px 8px; box-sizing: border-box;
+  }
+  .setFoot {
+    flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px;
+    padding-top: 10px; border-top: 1px solid #2b3347;
+  }
   /* v0.14/v0.33 ステージの一覧(対戦設定・DEBUG・設定の上に重ねる)と、試合開始のときのステージ名 */
   #stagePick { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(11,14,38,.97), rgba(30,20,58,.97)); display: none; overflow-y: auto; touch-action: pan-y; z-index: 20;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -1153,16 +1185,50 @@
   #stageTag span { display: inline-block; background: rgba(15,18,28,.78); color: #fff; font-weight: 800; font-size: 18px; padding: 6px 14px; border-radius: 999px; }
   #stageTag.show { display: block; animation: stageTagFade 3.6s ease-out forwards; }
   @keyframes stageTagFade { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-  #settings h2 { font-size: 18px; margin: 4px 0 4px; }
-  #settings h3 { font-size: 14px; margin: 18px 0 8px; color: #9fb8e8; border-bottom: 1px solid #333c52; padding-bottom: 4px; }
+  #settings h2 { font-size: 18px; margin: 0 0 4px; }
+  #settings h3 { font-size: 13.5px; margin: 12px 0 8px; color: #9fb8e8; border-bottom: 1px solid #333c52; padding-bottom: 4px; }
+  #settings h3:first-child { margin-top: 2px; }
   .row { margin-bottom: 12px; }
-  .row label { display: block; font-size: 13px; opacity: .8; margin-bottom: 5px; }
+  #setRows .row:last-child { margin-bottom: 4px; }
+  .row label { display: block; font-size: 13px; opacity: .85; margin-bottom: 5px; font-weight: 700; }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; }
-  .opt { background: #2a3142; border: 2px solid transparent; color: #eef1f8; border-radius: 9px; padding: 7px 10px; font-size: 14px; cursor: pointer; }
+  .opt { background: #2a3142; border: 2px solid transparent; color: #eef1f8; border-radius: 9px; padding: 8px 11px; min-height: 38px; font-size: 14px; cursor: pointer; }
+  .opt:focus-visible { outline: 2px solid #7fb2ff; outline-offset: 1px; }
   .opt.on { border-color: #7fb2ff; background: #2f4066; }
-  .note { font-size: 12px; opacity: .65; margin-top: 4px; }
-  #closeSet { width: 100%; margin-top: 12px; background: #3b82f6; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 16px; font-weight: 700; }
-  #setToTitle { width: 100%; margin-top: 10px; background: #3a4359; color: #eef1f8; border: none; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; }
+  .note { font-size: 12px; opacity: .72; margin-top: 4px; line-height: 1.45; }
+  #closeSet { width: 100%; margin-top: 0; background: #3b82f6; color: #fff; border: none; border-radius: 10px; padding: 11px 14px; min-height: 44px; font-size: 15.5px; font-weight: 700; cursor: pointer; }
+  #setToTitle { width: 100%; margin-top: 0; background: #3a4359; color: #eef1f8; border: none; border-radius: 10px; padding: 10px 14px; min-height: 40px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #closeSet:focus-visible, #setToTitle:focus-visible { outline: 2px solid #9ec5ff; outline-offset: 2px; }
+  @media (max-width: 359px) {
+    .setModal { padding: 10px 10px 10px; gap: 8px; }
+    .setTab { min-height: 38px; padding: 6px 6px; font-size: 13px; }
+    .opt { padding: 7px 9px; font-size: 13px; }
+    #closeSet { min-height: 40px; padding: 9px 12px; font-size: 15px; }
+  }
+  /* スマホ横: 左側タブ + 右側設定内容(タブ・閉じる常時表示、内容のみスクロール) */
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    .setModal { max-width: 760px; padding: 8px 14px 8px; gap: 7px; }
+    .setHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+    #settings h2 { font-size: 16px; margin: 0; }
+    #setNote { margin-top: 0; font-size: 11px; }
+    .setMain { flex-direction: row; gap: 10px; }
+    .setTabs {
+      flex: 0 0 124px; flex-direction: column; align-items: stretch; justify-content: flex-start;
+      padding: 5px; gap: 5px; overflow-y: auto; touch-action: pan-y;
+    }
+    .setTab { flex: 0 0 auto; text-align: left; min-height: 40px; padding: 8px 10px; font-size: 13.5px; }
+    .setBody { padding: 2px 4px 6px; }
+    .setFoot { flex-direction: row; gap: 8px; padding-top: 7px; }
+    #closeSet { flex: 1 1 0; min-height: 38px; padding: 8px 14px; font-size: 14.5px; }
+    #setToTitle { flex: 0 1 180px; min-height: 38px; padding: 8px 12px; font-size: 13.5px; }
+  }
+  @media (orientation: landscape) and (max-height: 299px) and (min-width: 480px) {
+    .setModal { padding: 6px 10px 6px; gap: 5px; }
+    #setNote { display: none; }
+    .setTab { min-height: 34px; padding: 5px 8px; font-size: 12.5px; }
+    .setFoot { padding-top: 5px; }
+    #closeSet, #setToTitle { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  }
   /* v0.10 性能検証画面(URLの末尾に #lab を付けたときだけ表示。通常の画面からは開けない) */
   #lab { position: fixed; inset: 0; z-index: 50; background: #151922; color: #e8ecf5; overflow: auto; display: none; font-size: 13px; }
   #lab.on { display: block; }
@@ -1405,11 +1471,18 @@
   <div id="stageList"></div>
   <button class="bigBtn sub" id="stageBack">もどる</button>
 </div></div>
-<div id="settings"><div class="inner">
-  <h2 id="setTitle">オプション</h2><div class="note" id="setNote"></div>
-  <div id="setRows"></div>
-  <button id="closeSet">閉じる</button>
-  <button id="setToTitle">タイトルへ戻る</button>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="setModal">
+  <div class="setHead">
+    <h2 id="setTitle">オプション</h2><div class="note" id="setNote"></div>
+  </div>
+  <div class="setMain">
+    <div class="setTabs" id="setTabs" role="tablist" aria-label="オプション区分"></div>
+    <div class="setBody" id="setBody" role="tabpanel"><div id="setRows"></div></div>
+  </div>
+  <div class="setFoot">
+    <button type="button" id="closeSet">閉じる</button>
+    <button type="button" id="setToTitle">タイトルへ戻る</button>
+  </div>
 </div></div>
 
 <!-- v0.10 性能検証画面(開発用)。URLの末尾に #lab を付けて開く -->
@@ -4426,13 +4499,16 @@ let S = null, seed = Date.now() % 100000;
 const OPT_KEY = 'tric_crac_options_v012', MATCH_KEY = 'tric_crac_match_v014', MATCH_KEYS_OLD = ['tric_crac_match_v012'];
 function storeSet(key, val) { try { if (val === undefined) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); return true; } catch (_) { return false; } }
 function storeGet(key) { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (_) { return null; } }
-const OPTION_KEYS = [...RULE_GROUPS.display, ...RULE_GROUPS.control, ...RULE_GROUPS.sound];
+// v0.35 廃止した表示設定の固定値(旧 localStorage に別値が残っていても常に固定仕様を適用。コア SET_DEF / OPTION_DEFAULT は無変更)
+const FIXED_OPTIONS = Object.freeze({ view: 'cam', minimap: 'off', warn: 'blink' });
+const FIXED_OPTION_KEYS = new Set(Object.keys(FIXED_OPTIONS));
+const OPTION_KEYS = [...RULE_GROUPS.display, ...RULE_GROUPS.control, ...RULE_GROUPS.sound].filter(k => !FIXED_OPTION_KEYS.has(k));
 // v0.33 ボイス専用の独立設定(コア SET_DEF には触れず UI 側で管理。既定値は 'on')
 const UI_SET_EXTRA = [
   { key: 'voice', g: 'sound', label: 'ボイス', opts: [['on', 'あり★'], ['off', 'なし']], note: '対戦開始・終了時のカウントダウン音声(3・2・1・START!・FINISH!)。' },
 ];
 const _savedOpt = storeGet(OPT_KEY);
-const OPTIONS = { ...OPTION_DEFAULT, ...pickValid(_savedOpt, OPTION_KEYS), voice: (_savedOpt && (_savedOpt.voice === 'on' || _savedOpt.voice === 'off')) ? _savedOpt.voice : 'on' };
+const OPTIONS = { ...OPTION_DEFAULT, ...pickValid(_savedOpt, OPTION_KEYS), ...FIXED_OPTIONS, voice: (_savedOpt && (_savedOpt.voice === 'on' || _savedOpt.voice === 'off')) ? _savedOpt.voice : 'on' };
 // 通常の対戦でプレイヤーが選ぶ項目:対戦の設定のうち、対戦モードが決めない項目(v0.31: CPU難易度・ステージ。試合時間は通常対戦90秒固定のため含めず、旧保存設定の time も読まない)。
 // 人数・チーム編成・試合時間は通常対戦の設定に保存しない(自動テスト・計測・DEBUG の時間指定は維持)
 const NORMAL_KEYS = RULE_GROUPS.match.filter(k => k !== 'players' && k !== 'team' && k !== 'time' && !MATCH_MODES.some(m => k in m.match));
@@ -4444,15 +4520,22 @@ const NORMAL = (() => { // v0.14 新しいキーが無ければ v0.12 のキー�
 let modeId = MATCH_MODES[0].id; // いま選んでいる対戦モード(キャラ選択・再戦・結果画面からのキャラ選択で引き継ぐ)
 let teamFmtSel = '2v2'; // v0.13 チームでバトルの編成。モード選択で選び直すたびに既定(2 VS 2)へ戻す。再戦・キャラ選択へ戻るときは引き継ぐ。保存しない
 let storageOK = true; // 直近の保存ができたか(設定画面の表示用)
-function setOption(k, v) { OPTIONS[k] = v; storageOK = storeSet(OPT_KEY, OPTIONS); syncRules(); if (typeof onAudioOptionChange === 'function') onAudioOptionChange(k, v); if (typeof syncTitleAudioUI === 'function') syncTitleAudioUI(); }
+function setOption(k, v) {
+  if (FIXED_OPTION_KEYS.has(k)) { OPTIONS[k] = FIXED_OPTIONS[k]; return; }
+  OPTIONS[k] = v; Object.assign(OPTIONS, FIXED_OPTIONS);
+  storageOK = storeSet(OPT_KEY, OPTIONS); syncRules();
+  if (typeof onAudioOptionChange === 'function') onAudioOptionChange(k, v);
+  if (typeof syncTitleAudioUI === 'function') syncTitleAudioUI();
+}
 function setNormal(k, v) { NORMAL[k] = v; storageOK = storeSet(MATCH_KEY, pickKeys(NORMAL, NORMAL_KEYS)); syncRules(); }
 function setMode(id, keepTeam = false) { const m = modeById(id); modeId = m.id; if (m.teamFormats && !keepTeam) teamFmtSel = m.teamDefault; syncRules(); }
 function setTeamFmt(v) { if (modeById(modeId).teamFormats && modeById(modeId).teamFormats.includes(v)) { teamFmtSel = v; syncRules(); } }
 function syncRules() {
   const mode = modeById(modeId);
+  const opt = { ...OPTIONS, ...FIXED_OPTIONS };
   const r = DEBUG.on
-    ? composeRules('standard', pickKeys(DEBUG.cfg.rules, RULE_GROUPS.match), OPTIONS, pickKeys(DEBUG.cfg.rules, RULE_GROUPS.game))
-    : composeRules(mode.ruleset, { ...pickKeys(NORMAL, NORMAL_KEYS), ...mode.match, team: mode.teamFormats ? teamFmtSel : 'off' }, OPTIONS); // モードの決めた値が優先
+    ? composeRules('standard', pickKeys(DEBUG.cfg.rules, RULE_GROUPS.match), opt, pickKeys(DEBUG.cfg.rules, RULE_GROUPS.game))
+    : composeRules(mode.ruleset, { ...pickKeys(NORMAL, NORMAL_KEYS), ...mode.match, team: mode.teamFormats ? teamFmtSel : 'off' }, opt); // モードの決めた値が優先
   for (const k of Object.keys(RULES)) delete RULES[k];
   Object.assign(RULES, r);
 }
@@ -6037,6 +6120,7 @@ const CHANGELOG = [
     'タイトル画面から BGM・SE・VOICE の ON/OFF を切り替えられるようにしました。',
     'スマホ横画面でのタイトル画面・バトルモード選択画面の配置を見やすく調整しました。',
     '対戦設定画面の不要な表示を整理し、見やすくしました。',
+    'オプション画面を表示・操作・サウンドの3タブ構成にし、設定項目を整理しました。',
   ] },
   { ver: '0.34', date: '2026-12-08', items: [
     'キャラクター4人を花京院ちえり・神楽すず・ヤマトイオリ・カルロ・ピノの4方向ドット絵に刷新しました。',
@@ -6253,45 +6337,113 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) onApp
 for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (!e.target.closest('#settings, .screen, .dbgTbl, #banner .bnBody')) e.preventDefault(); }, { passive: false }); // .dbgTbl:デバッグ戦績表 / #banner .bnBody:リザルト結果領域の縦スクロール許可
 
-// ===== 設定画面 =====
-/* v0.12 設定画面(オプション)。表示・操作・サウンドはいつでも変えられる(通常の対戦とDEBUG対戦で共通)。
-   DEBUG対戦の最中だけ、詳細ルール(と人数・試合時間・盤面)も出す。変えた値はデバッグ設定に入り、通常の対戦には影響しない */
-function buildSettings() {
-  const box = $('setRows'); box.innerHTML = '';
-  const dbgRules = DEBUG.on && setFrom === 'battle', groups = dbgRules ? ['match', 'game', 'display', 'control', 'sound'] : ['display', 'control', 'sound'];
+// ===== 設定画面(v0.35 3タブ構成＋不要表示設定の廃止) =====
+/* v0.12/v0.35 設定画面(オプション)。表示・操作・サウンドの3タブでいつでも変えられる(通常の対戦とDEBUG対戦で共通)。
+   DEBUG対戦の最中だけ「ルール(DEBUG)」タブを追加し、詳細ルール(と人数・試合時間・盤面)も変えられる */
+const SET_TABS_BASE = [
+  { id: 'display', label: '表示', groups: ['display'] },
+  { id: 'control', label: '操作', groups: ['control'] },
+  { id: 'sound', label: 'サウンド', groups: ['sound'] },
+];
+let setTab = 'display';
+function getSetTabs() {
+  const dbgRules = DEBUG.on && setFrom === 'battle';
+  return dbgRules ? [...SET_TABS_BASE, { id: 'debug', label: 'ルール(DEBUG)', groups: ['match', 'game'] }] : SET_TABS_BASE;
+}
+function selectSettingsTab(tabId, { focusTab = false } = {}) {
+  const tabs = getSetTabs();
+  const next = tabs.some(t => t.id === tabId) ? tabId : 'display';
+  const changed = setTab !== next;
+  setTab = next;
+  buildSettings({ focusTabId: focusTab ? next : null });
+  if (changed && $('setBody')) $('setBody').scrollTop = 0;
+}
+function buildSettings({ focusTabId = null } = {}) {
+  const root = $('settings'), tabBox = $('setTabs'), box = $('setRows'), body = $('setBody');
+  const tabs = getSetTabs();
+  if (!tabs.some(t => t.id === setTab)) setTab = 'display';
+  const curTab = tabs.find(t => t.id === setTab) || tabs[0];
+  let focusSel = focusTabId ? `.setTab[data-tab="${focusTabId}"]` : null;
+  if (!focusSel && root) {
+    const ae = document.activeElement;
+    if (ae && root.contains(ae)) {
+      if (ae.classList.contains('setTab') && ae.dataset.tab) focusSel = `.setTab[data-tab="${ae.dataset.tab}"]`;
+      else if (ae.classList.contains('opt') && ae.dataset.key != null && ae.dataset.val != null) focusSel = `.opt[data-key="${ae.dataset.key}"][data-val="${ae.dataset.val}"]`;
+      else if (ae.tagName === 'SELECT' && ae.dataset.key) focusSel = `select[data-key="${ae.dataset.key}"]`;
+    }
+  }
+  tabBox.innerHTML = '';
+  for (let i = 0; i < tabs.length; i++) {
+    const t = tabs[i], active = t.id === curTab.id;
+    const tb = document.createElement('button');
+    tb.type = 'button';
+    tb.className = 'setTab' + (active ? ' on' : '');
+    tb.id = 'setTab_' + t.id;
+    tb.dataset.tab = t.id;
+    tb.setAttribute('role', 'tab');
+    tb.setAttribute('aria-selected', String(active));
+    tb.setAttribute('aria-controls', 'setBody');
+    tb.tabIndex = active ? 0 : -1;
+    tb.textContent = t.label;
+    tb.onclick = () => selectSettingsTab(t.id, { focusTab: true });
+    tb.onkeydown = e => {
+      let idx = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') idx = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') idx = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') idx = 0;
+      else if (e.key === 'End') idx = tabs.length - 1;
+      if (idx >= 0) { e.preventDefault(); selectSettingsTab(tabs[idx].id, { focusTab: true }); }
+    };
+    tabBox.appendChild(tb);
+  }
+  if (body) body.setAttribute('aria-labelledby', 'setTab_' + curTab.id);
+
+  box.innerHTML = '';
+  const dbgRules = DEBUG.on && setFrom === 'battle';
+  const groups = curTab.groups;
   for (const d of [...SET_DEF, ...UI_SET_EXTRA]) {
     if (!groups.includes(d.g) || (dbgRules && d.key === 'cpu')) continue; // DEBUGのCPUの強さはCPUごとの設定を使う
-    if (d.h) { const h = document.createElement('h3'); h.textContent = d.g === 'match' || d.g === 'game' ? `${d.h}(DEBUG)` : d.h; box.appendChild(h); continue; }
+    if (d.key && FIXED_OPTION_KEYS.has(d.key)) continue; // v0.35 廃止済み表示設定は出さない
+    if (d.h) {
+      if (curTab.id === 'debug') { const h = document.createElement('h3'); h.textContent = `${d.h}(DEBUG)`; box.appendChild(h); }
+      continue;
+    }
     const isOpt = OPTION_KEYS.includes(d.key) || d.key === 'voice', cur = isOpt ? OPTIONS[d.key] : DEBUG.cfg.rules[d.key];
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = `<label>${d.label}</label><div class="opts"></div>` + (d.note ? `<div class="note">${d.note}</div>` : '');
     if (d.stage) { box.appendChild(stageRow(cur, v => { DEBUG.cfg.rules[d.key] = v; dbgSave(); syncRules(); buildSettings(); })); continue; } // v0.14 ステージは一覧の画面で選ぶ
     if (d.sel) { // 選択肢の多い項目(v0.13 被弾の秒数)はリストで選ぶ
-      const s = document.createElement('select'); s.className = 'optSel';
+      const s = document.createElement('select'); s.className = 'optSel'; s.dataset.key = d.key;
       for (const [v, t] of d.opts) s.appendChild(new Option(t, String(v), false, v === cur));
       s.onchange = () => { DEBUG.cfg.rules[d.key] = +s.value; dbgSave(); syncRules(); buildSettings(); };
       row.querySelector('.opts').appendChild(s); box.appendChild(row); continue;
     }
     for (const [v, t] of d.opts) {
-      const b = document.createElement('button'); b.className = 'opt' + (cur === v ? ' on' : ''); b.textContent = optText(d, v, t);
-      b.setAttribute('aria-pressed', cur === v);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (cur === v ? ' on' : ''); b.textContent = optText(d, v, t);
+      b.dataset.key = d.key; b.dataset.val = String(v);
+      b.setAttribute('aria-pressed', String(cur === v));
       b.onclick = () => { if (isOpt) setOption(d.key, v); else { DEBUG.cfg.rules[d.key] = v; dbgSave(); syncRules(); } buildSettings(); };
       row.querySelector('.opts').appendChild(b);
     }
     box.appendChild(row);
   }
   if (!storageOK) { const n = document.createElement('div'); n.className = 'note'; n.textContent = 'この開き方では端末に保存できません(ページを閉じると元に戻ります)。'; box.appendChild(n); }
+  if (focusSel && root) {
+    const target = root.querySelector(focusSel);
+    if (target) target.focus({ preventScroll: true });
+  }
 }
 // from: 'title'(閉じるとタイトルへ) / 'battle'(対戦は一時停止。閉じると盤面をリセットし、カウントダウンからやり直す)
 function openSettings(from) {
   if (from === 'battle') { jingleStop(); voiceStop(); bgmStop(0.3); } // v0.24/v0.32/v0.33 対戦中に設定を開いたときは停止。タイトル・DEBUGからはOP曲を継続
-  setFrom = from; releaseInputs(); buildSettings();
+  setFrom = from; setTab = 'display'; releaseInputs(); buildSettings();
   const dbg = DEBUG.on && from === 'battle';
   $('setTitle').textContent = dbg ? 'オプション・ルール(DEBUG)' : 'オプション';
   $('setNote').textContent = (from === 'battle' ? '対戦は一時停止中です。閉じると最初からやり直します(カウントダウンから)。' : '') +
     (dbg ? 'DEBUG対戦なので詳細ルールも変えられます(通常の対戦には影響しません)。' : '表示・操作・サウンドの設定です。ゲームのルールは標準ルール(スタンダード)で固定です。') + '★は初期設定です。';
   $('setToTitle').style.display = from === 'battle' ? 'block' : 'none';
-  $('settings').style.display = 'block'; $('settings').scrollTop = 0;
+  $('settings').style.display = 'block';
+  if ($('setBody')) $('setBody').scrollTop = 0;
 }
 $('btnSet').onclick = () => { if (!isMenu(phase)) openSettings('battle'); };
 $('closeSet').onclick = () => { $('settings').style.display = 'none'; if (setFrom === 'battle') newMatch(); else if (setFrom === 'debug') buildDebug(); else showScreen('title'); };
