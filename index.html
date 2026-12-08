@@ -243,9 +243,12 @@
   /* タイトル・キャラ選択 */
   .screen { position: fixed; inset: 0; background: #1b1f2a; display: none; overflow-y: auto; touch-action: pan-y; z-index: 5; }
   .screen .inner { max-width: 520px; margin: 0 auto; padding: 18px 14px 32px; box-sizing: border-box; }
-  #title .inner { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+  #title .inner { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+    position: relative; padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   /* v0.9 タイトル「tric crac」。ロゴ画像の白い背景に合わせてタイトル画面だけ明るくする(v0.28 から画像は外部ファイル参照) */
   #title { background: #fefefe; color: #3a3340; }
+  .titleHero { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .titleMenu { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .logoBox { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: inherit; }
   .logoImg { width: min(100%, 520px); height: auto; display: block; }
   .logoFallback { display: none; }
@@ -254,6 +257,90 @@
   .yomi { font-size: 14px; font-weight: 700; letter-spacing: .2em; color: #8a7a3a; }
   #title .unofficial { opacity: .6; }
   #title .bigBtn.sub { background: #ece6da; color: #3a3340; }
+  /* v0.35 タイトル画面 音響クイック切替(既存ベージュ系デザインに調和・色と文字の両方でON/OFF判別) */
+  .titleAudio { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 340px); margin-top: 2px; }
+  .tAudioBtn {
+    flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 10px; min-height: 42px; border-radius: 12px; border: 1.5px solid #bfb7a8;
+    background: #eeeae1; color: #554e45; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: .02em;
+    cursor: pointer; white-space: nowrap; box-sizing: border-box;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .08s ease;
+  }
+  .tAudioBtn:active { transform: translateY(1px); }
+  .tAudioBtn:focus-visible { outline: 2px solid #c98a18; outline-offset: 2px; }
+  .tAudioBtn .taLbl { font-size: 12px; letter-spacing: .04em; }
+  .tAudioBtn .taVal {
+    font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+    background: #dcd6c8; color: #453f37; line-height: 1.25;
+  }
+  .tAudioBtn.is-on {
+    background: #f7eed6; border-color: #d6b65c; color: #4a3a14;
+    box-shadow: 0 2px 0 rgba(163, 126, 36, .18);
+  }
+  .tAudioBtn.is-on .taVal { background: #f2cf66; color: #4a2a00; }
+  .tAudioBtn.is-off { background: #eeeae1; border-color: #bfb7a8; color: #554e45; }
+  .tAudioBtn.is-off .taVal { background: #dcd6c8; color: #453f37; }
+  @media (max-width: 359px) {
+    #title .inner { gap: 10px; }
+    .titleHero { gap: 6px; }
+    .titleMenu { gap: 9px; }
+    #title .bigBtn { min-width: min(210px, 100%); padding: 12px 16px; font-size: 16px; }
+    .titleAudio { gap: 6px; width: 100%; }
+    .tAudioBtn { padding: 7px 6px; gap: 4px; font-size: 12px; min-height: 40px; border-radius: 10px; }
+    .tAudioBtn .taLbl { font-size: 11px; }
+    .tAudioBtn .taVal { font-size: 10px; padding: 2px 5px; }
+  }
+  /* v0.35 スマホ横画面タイトル: 左にタイトルロゴ・右にメニュー・右上に音響ボタン(通常サイズはスクロール不要、極小画面は自動スクロール) */
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    #title .inner {
+      max-width: 840px; width: 100%; min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(200px, 0.85fr);
+      grid-template-rows: auto 1fr auto;
+      column-gap: clamp(14px, 3vw, 28px);
+      row-gap: 6px;
+      align-items: center;
+      justify-items: center;
+      padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    #title .titleAudio {
+      grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start;
+      width: auto; margin-top: 0; gap: 8px;
+    }
+    #title .tAudioBtn {
+      flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 6px 11px; border-radius: 11px; gap: 5px;
+    }
+    #title .tAudioBtn .taLbl { font-size: 12px; }
+    #title .tAudioBtn .taVal { font-size: 11px; padding: 2px 6px; }
+    #title .titleHero {
+      grid-column: 1; grid-row: 2; align-self: center; justify-self: center; gap: 6px;
+    }
+    #title .logoImg { width: auto; max-width: 100%; max-height: min(42vh, 165px); }
+    #title .yomi { font-size: 12px; }
+    #title .unofficial { font-size: 11px; }
+    #title .titleMenu {
+      grid-column: 2; grid-row: 2; align-self: center; justify-self: center;
+      gap: 8px; max-width: 260px;
+    }
+    #title .bigBtn {
+      min-width: 0; width: 100%; padding: 10px 16px; font-size: 16px; border-radius: 12px;
+    }
+    #title .titleFoot {
+      grid-column: 1 / -1; grid-row: 3; position: static; bottom: auto; left: auto; right: auto;
+      padding-top: 2px; font-size: 12px;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 340px) and (min-width: 480px) {
+    #title .inner { row-gap: 4px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+    #title .logoImg { max-height: min(38vh, 118px); }
+    #title .titleMenu { gap: 7px; }
+    #title .bigBtn { padding: 8px 14px; font-size: 15px; }
+    #title .titleAudio { gap: 6px; }
+    #title .tAudioBtn { min-height: 44px; min-width: 44px; padding: 6px 9px; }
+    #title .tAudioBtn .taLbl { font-size: 11px; }
+    #title .tAudioBtn .taVal { font-size: 10px; padding: 2px 5px; }
+    #title #tNews, #title #tCredit { padding: 3px 4px; }
+  }
   .logo { font-size: clamp(36px, 12vw, 64px); font-weight: 900; letter-spacing: .04em; line-height: 1.15;
     background: linear-gradient(90deg, #FD3980, #C2A9E5, #22CAFB, #00D8B8); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .splats { display: flex; gap: 10px; justify-content: center; }
@@ -403,18 +490,82 @@
     .modeList { grid-template-columns: 1fr 1fr; max-width: 820px; align-items: stretch; }
     .modeCard[data-mode="team"] { grid-column: 1 / -1; }
   }
-  @media (min-width: 520px) and (max-height: 539px) {
-    #mode .festInner { padding: 6px 12px 8px; gap: 6px; }
-    .modeList { grid-template-columns: 1fr 1fr; gap: 8px; max-width: 780px; }
-    .modeCard { padding: 8px 10px; gap: 6px; border-radius: 14px; }
-    .modeCard[data-mode="team"] { grid-column: 1 / -1; }
-    .modeIcon { flex: 0 0 62px; height: 44px; }
-    .modeIcon i { width: 17px; height: 17px; }
-    .modeIcon .dots.n2 i { width: 20px; height: 20px; }
-    .modeText .nm { font-size: 15px; }
-    .modeText .ds { font-size: 11.5px; }
-    .modeTeamBar { padding-top: 6px; }
-    .teamFmtBtn, .modeTeamGo { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+  /* v0.35 スマホ横画面 バトルモード選択: 横幅を活用して上段3列+下段チーム全幅の2段構成にし、通常横画面でスクロール不要にする */
+  @media (orientation: landscape) and (min-width: 520px) and (max-height: 539px) {
+    #mode .festInner { padding: 6px 12px 6px; gap: 6px; max-width: 880px; }
+    #mode .modeHead { padding: 0; }
+    #mode .modeHead .fTitle { font-size: 17px; }
+    #mode .modeList {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px; max-width: 860px; align-items: stretch;
+    }
+    #mode .modeCard { padding: 7px 9px; gap: 5px; border-radius: 13px; justify-content: center; }
+    #mode .modeCard[data-mode="duel"] { grid-column: 1; grid-row: 1; }
+    #mode .modeCard[data-mode="party"] { grid-column: 2; grid-row: 1; }
+    #mode .modeCard[data-mode="story"] { grid-column: 3; grid-row: 1; }
+    #mode .modeCard[data-mode="team"] { grid-column: 1 / -1; grid-row: 2; }
+    #mode .modeCardTop { gap: 8px; }
+    #mode .modeIcon { flex: 0 0 50px; height: 38px; border-radius: 9px; }
+    #mode .modeCard[data-mode="team"] .modeIcon { flex: 0 0 58px; height: 40px; }
+    #mode .modeIcon .dots { gap: 2px; }
+    #mode .modeIcon i { width: 15px; height: 15px; }
+    #mode .modeIcon .dots.n2 i { width: 16px; height: 16px; }
+    #mode .modeIcon .dots.team { gap: 2px; }
+    #mode .modeIcon .dots.team i { width: 13px; height: 13px; }
+    #mode .modeIcon .dots.team .tm { gap: 2px; padding: 2px; border-radius: 6px; }
+    #mode .modeIcon .dots.story { font-size: 20px; }
+    #mode .modeIcon .vs { font-size: 9px; }
+    #mode .modeText { gap: 1px; }
+    #mode .modeText .nm { font-size: 13.5px; line-height: 1.25; }
+    #mode .modeText .ds { font-size: 11px; line-height: 1.25; }
+    #mode .modeText .cast { font-size: 10.5px; }
+    #mode .modeText .soonTag { font-size: 9.5px; padding: 1px 6px; margin-left: 4px; }
+    #mode .modeTeamBar { padding-top: 5px; gap: 6px; flex-wrap: nowrap; }
+    #mode .modeTeamBtns { min-width: 0; gap: 5px; }
+    #mode .teamFmtBtn, #mode .modeTeamGo { min-height: 34px; padding: 5px 10px; font-size: 12px; }
+    #mode .fBtn { min-height: 36px; padding: 6px 18px; font-size: 14px; }
+  }
+  @media (orientation: landscape) and (min-width: 720px) and (max-height: 539px) {
+    #mode .festInner { padding: 8px 16px 8px; gap: 8px; }
+    #mode .modeList { gap: 9px; }
+    #mode .modeCard { padding: 9px 11px; }
+    #mode .modeIcon { flex: 0 0 58px; height: 44px; }
+    #mode .modeCard[data-mode="team"] .modeIcon { flex: 0 0 64px; height: 44px; }
+    #mode .modeIcon i { width: 17px; height: 17px; }
+    #mode .modeIcon .dots.n2 i { width: 19px; height: 19px; }
+    #mode .modeIcon .dots.team i { width: 14px; height: 14px; }
+    #mode .modeIcon .dots.story { font-size: 22px; }
+    #mode .modeText .nm { font-size: 15px; }
+    #mode .modeText .ds { font-size: 11.5px; }
+    #mode .modeText .cast { font-size: 11px; }
+    /* 広いスマホ横ではチームカード内も横並びにして縦方向をさらに節約 */
+    #mode .modeCard[data-mode="team"] { flex-direction: row; align-items: center; gap: 12px; }
+    #mode .modeCard[data-mode="team"] .modeCardTop { flex: 1 1 0; min-width: 0; width: auto; }
+    #mode .modeCard[data-mode="team"] .modeTeamBar {
+      flex: 0 0 auto; padding-top: 0; padding-left: 12px;
+      border-top: none; border-left: 1px solid rgba(138, 160, 255, .24);
+    }
+    #mode .modeCard[data-mode="team"] .modeTeamBtns { min-width: 176px; }
+    #mode .teamFmtBtn, #mode .modeTeamGo { min-height: 38px; padding: 6px 12px; font-size: 12.5px; }
+    #mode .fBtn { min-height: 40px; padding: 8px 20px; font-size: 15px; }
+  }
+  @media (orientation: landscape) and (min-width: 480px) and (max-width: 519px) and (max-height: 539px) {
+    #mode .festInner { padding: 6px 10px 8px; gap: 6px; }
+    #mode .modeHead .fTitle { font-size: 16px; }
+    #mode .modeList { grid-template-columns: 1fr 1fr; gap: 6px; max-width: 100%; }
+    #mode .modeCard { padding: 7px 8px; gap: 5px; border-radius: 12px; }
+    #mode .modeCard[data-mode="team"] { grid-column: 1 / -1; }
+    #mode .modeIcon { flex: 0 0 46px; height: 36px; }
+    #mode .modeIcon i, #mode .modeIcon .dots.n2 i { width: 15px; height: 15px; }
+    #mode .modeIcon .dots.team i { width: 12px; height: 12px; }
+    #mode .modeIcon .dots.team .tm { gap: 2px; padding: 2px; }
+    #mode .modeIcon .dots.story { font-size: 19px; }
+    #mode .modeText .nm { font-size: 13.5px; }
+    #mode .modeText .ds { font-size: 11px; }
+    #mode .modeTeamBar { padding-top: 5px; gap: 5px; }
+    #mode .modeTeamBtns { min-width: 140px; gap: 4px; }
+    #mode .teamFmtBtn, #mode .modeTeamGo { min-height: 32px; padding: 4px 8px; font-size: 11.5px; }
+    #mode .fBtn { min-height: 36px; padding: 6px 16px; font-size: 14px; }
   }
   @media (max-width: 360px) {
     #mode .festInner { padding: 10px 10px 14px; gap: 8px; }
@@ -903,11 +1054,6 @@
   .setupCastChip .cTx { min-width: 0; display: flex; flex-direction: column; }
   .setupCastChip .cWho { font-size: 10.5px; font-weight: 800; color: #b9c8ee; display: flex; align-items: center; gap: 3px; }
   .setupCastChip .cNm { font-size: 13px; font-weight: 900; color: #fff; overflow-wrap: anywhere; line-height: 1.2; }
-  .setupHint {
-    padding: 8px 11px; border-radius: 12px; background: rgba(24, 30, 66, .72); border: 1px solid rgba(138,160,255,.32);
-    font-size: 12px; color: #cad5f2; line-height: 1.4; display: flex; align-items: center; gap: 7px;
-  }
-  .setupHint .ic { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #8da6ff; color: #121738; font-weight: 900; font-size: 12px; display: grid; place-items: center; }
   .setupStageBox { display: flex; align-items: center; gap: 8px; }
   .setupArrow {
     flex: none; width: 38px; height: 46px; border-radius: 12px; border: 1.5px solid rgba(168,186,255,.45);
@@ -930,12 +1076,6 @@
   .setupStageNm { font-size: 15px; font-weight: 900; color: #fff; overflow-wrap: anywhere; line-height: 1.25; }
   .setupStageMeta { font-size: 11.5px; font-weight: 700; color: #b9c8ee; }
   .setupStagePickLbl { font-size: 11.5px; font-weight: 800; color: #ffe27a; margin-top: 2px; }
-  .setupTimeRow {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 12px; border-radius: 12px; background: rgba(12, 16, 40, .75); border: 1px solid rgba(138,160,255,.32);
-  }
-  .setupTimeRow .lbl { font-size: 13px; font-weight: 800; color: #dbe6ff; }
-  .setupTimeRow .val { font-size: 15px; font-weight: 900; color: #ffe27a; white-space: nowrap; }
   @media (max-width: 359px) {
     #setup .festInner { padding: 8px 9px 10px; gap: 7px; }
     .setupCard { padding: 9px 10px; gap: 6px; }
@@ -967,16 +1107,12 @@
     .setupCastChip .cNm { font-size: 11.5px; }
     .setupTeamRow { padding: 4px 6px; gap: 3px; }
     .setupTeamHd { font-size: 10.5px; }
-    .setupHint { padding: 5px 8px; font-size: 11px; line-height: 1.3; }
-    .diffBtn { min-height: 34px; padding: 6px 2px; font-size: 11.5px; }
-    .setupStageCard { padding: 6px 8px; gap: 8px; }
-    .setupStageCard canvas, .setupStageCard .stRnd { width: 44px; height: 44px; }
-    .setupArrow { width: 32px; height: 40px; font-size: 18px; }
+    .diffBtn { min-height: 36px; padding: 6px 2px; font-size: 12px; }
+    .setupStageCard { padding: 7px 9px; gap: 8px; }
+    .setupStageCard canvas, .setupStageCard .stRnd { width: 48px; height: 48px; }
+    .setupArrow { width: 34px; height: 42px; font-size: 18px; }
     .setupStageNm { font-size: 13.5px; }
     .setupStageMeta, .setupStagePickLbl { font-size: 10.5px; }
-    .setupTimeRow { padding: 6px 10px; }
-    .setupTimeRow .lbl { font-size: 12px; }
-    .setupTimeRow .val { font-size: 13.5px; }
   }
   /* PC版 対戦設定(横2カラム・ゆったり) */
   @media (min-width: 900px) and (min-height: 540px) {
@@ -993,8 +1129,6 @@
     .setupStageCard { padding: 10px 14px; gap: 14px; }
     .setupStageCard canvas, .setupStageCard .stRnd { width: 72px; height: 72px; }
     .setupStageNm { font-size: 17px; }
-    .setupTimeRow { padding: 11px 14px; }
-    .setupTimeRow .val { font-size: 17px; }
   }
   #settings { position: fixed; inset: 0; background: rgba(10,12,20,.95); display: none; overflow-y: auto; touch-action: pan-y; z-index: 10; }
   #settings .inner { max-width: 480px; margin: 0 auto; padding: 18px 16px 40px; }
@@ -1051,7 +1185,6 @@
   #lab td.l { text-align: left; }
   /* v0.11 人間試遊用のデバッグ対戦。タイトル右下の小さなボタンから開く(v0.25 追加修正:URLの末尾に #debug を付けたときだけ出す) */
   /* v0.25 追加修正:タイトル下部の版の番号と「更新履歴」、更新履歴の画面(あそびかたと同じ明るい画面) */
-  #title .inner { position: relative; padding-bottom: 56px; }
   .titleFoot { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px;
     font-size: 13px; font-weight: 700; color: #8a8378; pointer-events: none; }
   .titleFoot > * { pointer-events: auto; }
@@ -1134,11 +1267,20 @@
 <div class="stick" id="stickBase"></div>
 <div class="stick" id="stickKnob"></div>
 <div class="screen" id="title"><div class="inner">
-  <h1 class="logoBox"><img class="logoImg" src="assets/ui/title_logo.webp" alt="tric crac"><span class="logo logoFallback">tric crac</span><span class="yomi">とりっくくらっく</span></h1>
-  <div class="unofficial">非公式ファンメイド（仮素材開発中）</div>
-  <button class="bigBtn main" id="tPlay">あそぶ</button>
-  <button class="bigBtn sub" id="tHow">📖 あそびかた</button>
-  <button class="bigBtn sub" id="tSet">⚙ オプション</button>
+  <div class="titleHero">
+    <h1 class="logoBox"><img class="logoImg" src="assets/ui/title_logo.webp" alt="tric crac"><span class="logo logoFallback">tric crac</span><span class="yomi">とりっくくらっく</span></h1>
+    <div class="unofficial">非公式ファンメイド（仮素材開発中）</div>
+  </div>
+  <div class="titleMenu">
+    <button class="bigBtn main" id="tPlay">あそぶ</button>
+    <button class="bigBtn sub" id="tHow">📖 あそびかた</button>
+    <button class="bigBtn sub" id="tSet">⚙ オプション</button>
+  </div>
+  <div class="titleAudio" id="tAudioBar" role="group" aria-label="サウンド設定">
+    <button type="button" class="tAudioBtn" id="tBgm" data-audio="bgm"><span class="taLbl">BGM</span><span class="taVal">ON</span></button>
+    <button type="button" class="tAudioBtn" id="tSe" data-audio="sound"><span class="taLbl">SE</span><span class="taVal">ON</span></button>
+    <button type="button" class="tAudioBtn" id="tVoice" data-audio="voice"><span class="taLbl">VOICE</span><span class="taVal">ON</span></button>
+  </div>
   <div class="titleFoot"><span id="tVer"></span><button id="tNews">更新履歴</button><span class="sep">|</span><button id="tCredit">クレジット</button></div>
 </div><button id="tDebug" title="人間試遊用のデバッグ対戦(開発用)">DEBUG</button></div>
 <!-- v0.11 人間試遊用のデバッグ対戦の設定画面(開発用) -->
@@ -1228,7 +1370,7 @@
     <button class="fBtn main" id="selNext">つぎへ ≫</button>
   </div>
 </div></div>
-<!-- v0.33 対戦設定画面(モード・編成・参加キャラの確認＋CPU難易度・ステージ・試合時間90秒固定) -->
+<!-- v0.33/v0.35 対戦設定画面(モード・編成・参加キャラの確認＋CPU難易度・ステージ選択。通常対戦は90秒固定維持) -->
 <div class="screen festScreen" id="setup"><div class="festBg" aria-hidden="true"></div><div class="festInner">
   <div class="setupHead"><h2 class="fTitle"><span class="star" aria-hidden="true">★</span>対戦設定<span class="star" aria-hidden="true">★</span></h2></div>
   <div class="setupBody" id="setupBody">
@@ -1241,7 +1383,6 @@
         <h3 class="fSecTitle">参加キャラクター</h3>
         <div id="setupCast"></div>
       </div>
-      <div class="setupHint"><span class="ic" aria-hidden="true">i</span><span>モード・編成・キャラの変更は「もどる」から戻ってください。</span></div>
     </div>
     <div class="setupCol">
       <div class="fPanel setupCard">
@@ -1251,9 +1392,6 @@
       <div class="fPanel setupCard">
         <h3 class="fSecTitle">ステージ</h3>
         <div class="setupStageBox" id="setupStage"></div>
-      </div>
-      <div class="fPanel setupCard">
-        <div class="setupTimeRow"><span class="lbl">試合時間</span><span class="val" id="setupTime">90秒（固定）</span></div>
       </div>
     </div>
   </div>
@@ -4306,7 +4444,7 @@ const NORMAL = (() => { // v0.14 新しいキーが無ければ v0.12 のキー�
 let modeId = MATCH_MODES[0].id; // いま選んでいる対戦モード(キャラ選択・再戦・結果画面からのキャラ選択で引き継ぐ)
 let teamFmtSel = '2v2'; // v0.13 チームでバトルの編成。モード選択で選び直すたびに既定(2 VS 2)へ戻す。再戦・キャラ選択へ戻るときは引き継ぐ。保存しない
 let storageOK = true; // 直近の保存ができたか(設定画面の表示用)
-function setOption(k, v) { OPTIONS[k] = v; storageOK = storeSet(OPT_KEY, OPTIONS); syncRules(); if (typeof onAudioOptionChange === 'function') onAudioOptionChange(k, v); }
+function setOption(k, v) { OPTIONS[k] = v; storageOK = storeSet(OPT_KEY, OPTIONS); syncRules(); if (typeof onAudioOptionChange === 'function') onAudioOptionChange(k, v); if (typeof syncTitleAudioUI === 'function') syncTitleAudioUI(); }
 function setNormal(k, v) { NORMAL[k] = v; storageOK = storeSet(MATCH_KEY, pickKeys(NORMAL, NORMAL_KEYS)); syncRules(); }
 function setMode(id, keepTeam = false) { const m = modeById(id); modeId = m.id; if (m.teamFormats && !keepTeam) teamFmtSel = m.teamDefault; syncRules(); }
 function setTeamFmt(v) { if (modeById(modeId).teamFormats && modeById(modeId).teamFormats.includes(v)) { teamFmtSel = v; syncRules(); } }
@@ -4980,6 +5118,7 @@ function showScreen(name) {
       || (FLOW_SCREENS.includes(name) && FLOW_SCREENS.includes(was));
     if (!keepState) reset();
   }
+  if (name === 'title' && typeof syncTitleAudioUI === 'function') syncTitleAudioUI();
   if (name === 'news') buildNews();
   if (name === 'credit') $('credit').scrollTop = 0;
   if (name === 'mode') buildMode();
@@ -5410,8 +5549,6 @@ function buildSetup() {
   card.onclick = () => openStagePick(NORMAL.map, v => { MATCH_SETUP_STATE.setStage(v); buildSetup(); });
   stBox.append(prevBtn, card, nextBtn);
 
-  // 試合時間(90秒固定の確認表示)
-  $('setupTime').textContent = `${MATCH_DEFAULT.time}秒（固定）`;
   if (focusSel && setupRoot) {
     const target = setupRoot.querySelector(focusSel);
     if (target) target.focus({ preventScroll: true });
@@ -5879,7 +6016,7 @@ window.addEventListener('keydown', e => { // あそびかたの画面では Esc 
    RELEASE_VERSION: 公開バージョン(3桁方式。タイトル画面・プレイヤー向け更新履歴・DEBUG/CSV で使用。公開単位でのみ更新)
    RELEASE_NOTES: プレイヤー画面(#news)に表示する公開バージョン単位の更新履歴(公開日は実際の公開日に設定)
    CHANGELOG: 従来の開発バージョン単位の履歴(開発資料として保持) */
-const APP_VERSION = '0.34';
+const APP_VERSION = '0.35';
 const RELEASE_VERSION = '0.2.0';
 const RELEASE_NOTES = [
   { ver: '0.2.0', date: '2026-12-07', items: [
@@ -5896,6 +6033,11 @@ const RELEASE_NOTES = [
   ] },
 ];
 const CHANGELOG = [
+  { ver: '0.35', date: '2026-12-09', items: [
+    'タイトル画面から BGM・SE・VOICE の ON/OFF を切り替えられるようにしました。',
+    'スマホ横画面でのタイトル画面・バトルモード選択画面の配置を見やすく調整しました。',
+    '対戦設定画面の不要な表示を整理し、見やすくしました。',
+  ] },
   { ver: '0.34', date: '2026-12-08', items: [
     'キャラクター4人を花京院ちえり・神楽すず・ヤマトイオリ・カルロ・ピノの4方向ドット絵に刷新しました。',
     '対戦中の向き切り替え・足元陣営リングと、各画面の名称・アイコン表示に対応しました。',
@@ -5968,6 +6110,35 @@ $('creditBack').onclick = () => showScreen('title');
 window.addEventListener('keydown', e => { if ((phase === 'news' || phase === 'credit') && e.code === 'Escape') { e.preventDefault(); showScreen('title'); } }); // 更新履歴・クレジットも Esc でタイトルへ
 $('tPlay').onclick = () => { ensureAudio(); showScreen('mode'); };
 $('tSet').onclick = () => { ensureAudio(); openSettings('title'); };
+// v0.35 タイトル画面 音響クイック切替(既存 OPTIONS.bgm / sound / voice と完全連動・保存)
+const TITLE_AUDIO_ITEMS = [
+  { id: 'tBgm', key: 'bgm', label: 'BGM' },
+  { id: 'tSe', key: 'sound', label: 'SE' },
+  { id: 'tVoice', key: 'voice', label: 'VOICE' },
+];
+function syncTitleAudioUI() {
+  for (const it of TITLE_AUDIO_ITEMS) {
+    const btn = $(it.id);
+    if (!btn) continue;
+    const on = OPTIONS[it.key] === 'on';
+    btn.classList.toggle('is-on', on);
+    btn.classList.toggle('is-off', !on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', `${it.label}: ${on ? 'ON' : 'OFF'}`);
+    const val = btn.querySelector('.taVal');
+    if (val) val.textContent = on ? 'ON' : 'OFF';
+  }
+}
+for (const it of TITLE_AUDIO_ITEMS) {
+  const btn = $(it.id);
+  if (!btn) continue;
+  btn.onclick = () => {
+    const next = OPTIONS[it.key] === 'on' ? 'off' : 'on';
+    setOption(it.key, next);
+    ensureAudio();
+  };
+}
+syncTitleAudioUI();
 $('modeBack').onclick = () => showScreen('title');
 $('selBack').onclick = () => showScreen('mode'); // 別の対戦モード・チーム編成を選び直せる(選択状態保持)
 $('selNext').onclick = () => { ensureAudio(); showScreen('setup'); };
@@ -6861,8 +7032,15 @@ function bgmVisible(on) {
 }
 // 自動再生制限・バックグラウンド中断からの解除フック(起動時に1回だけ登録し、イベントリスナー重複・リークを防止)
 (() => {
-  const onGesture = () => {
+  const onGesture = (e) => {
     if (typeof ensureLoop === 'function') ensureLoop(false);
+    // Tab / Shift+Tab 等のフォーカス移動・修飾キー単独押下では音声解禁を実行しない(本来のフォーカス移動は妨げない)
+    if (e && e.type === 'keydown') {
+      const k = e.key, c = e.code;
+      if (k === 'Tab' || c === 'Tab' || k === 'Shift' || k === 'Control' || k === 'Alt' || k === 'Meta') return;
+    }
+    // タイトルの BGM 切替ボタン押下時は click ハンドラで ON/OFF 反映後に ensureAudio() を呼ぶ(OFF 操作時の誤再生防止)
+    if (e && e.target && e.target.closest && e.target.closest('#tBgm')) return;
     if (!actx || actx.state !== 'running') ensureAudio();
   };
   for (const ev of ['pointerdown', 'touchstart', 'keydown', 'click']) {
