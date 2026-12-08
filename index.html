@@ -488,8 +488,9 @@
   .modeIcon .dots.team i { width: 16px; height: 16px; background-image: radial-gradient(circle at 36% 42%, #1b1f2a 0 1.1px, #fff 1.6px 2.8px, transparent 3.2px), radial-gradient(circle at 64% 42%, #1b1f2a 0 1.1px, #fff 1.6px 2.8px, transparent 3.2px); }
   .modeIcon .dots.team .tm { display: grid; gap: 3px; padding: 3px; border-radius: 8px; }
   .modeIcon .dots.story { font-size: 26px; }
-  /* ===== v0.33 キャラクター選択画面(PC / スマホ縦 / スマホ横 3レイアウト) ===== */
-  #select .festInner { padding: 8px 12px 10px; gap: 8px; height: 100dvh; max-height: 100dvh; overflow: hidden; }
+  /* ===== v0.33 キャラクター選択画面(PC / スマホ縦 / スマホ横 3レイアウト) / v0.34 実表示領域・領域分離対応 ===== */
+  #select { overflow: hidden; }
+  #select .festInner { padding: 8px 12px 10px; gap: 8px; height: 100%; max-height: 100%; overflow: hidden; }
   .selTopBar {
     flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
     min-height: 0;
@@ -505,11 +506,15 @@
     font-size: 12px; font-weight: 800; color: #dbe6ff; white-space: nowrap;
   }
   .selModeBadge b { color: #ffe27a; font-weight: 900; }
-  /* スマホ縦版(既定): 上=参加枠横並び / 中央=選択中キャラ / 下=基本性能+キャラ一覧 / 最下部=ナビ */
+  /* スマホ縦版(既定): 上=参加枠横並び / 中央=選択中キャラ / 下=基本性能+キャラ一覧 / 最下部=ナビ(領域分離) */
   .selBody {
     flex: 1 1 0; min-height: 0; width: 100%;
     display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 2px 1px 4px; box-sizing: border-box;
   }
+  .selBody > * { flex-shrink: 0; }
+  #select .fNav { flex: 0 0 auto; padding-top: 6px; border-top: 1px solid rgba(154, 174, 255, .18); }
   .selSlotsWrap { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .selTeamLegend {
     display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px;
@@ -629,10 +634,10 @@
   .charSkill { padding: 6px 9px; border-radius: 10px; background: rgba(10,14,32,.62); border: 1px solid color-mix(in srgb, var(--cc, #7fb2ff) 45%, #3a4359); font-size: 12px; line-height: 1.4; }
   .charSkill b { color: #ffe27a; margin-right: 6px; }
   /* サイド(基本性能 + キャラクター一覧) */
-  .selSide { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .selSide { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
   .selStatsPanel { flex: 0 0 auto; padding: 9px 12px; order: 1; }
-  .selRosterPanel { flex: 1 1 0; min-height: 92px; padding: 9px 10px; display: flex; flex-direction: column; order: 2; }
-  .selRosterScroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 3px 2px 2px; -webkit-overflow-scrolling: touch; }
+  .selRosterPanel { flex: 1 0 auto; min-height: 112px; padding: 9px 10px; display: flex; flex-direction: column; order: 2; }
+  .selRosterScroll { flex: 0 1 auto; min-height: 0; max-height: 220px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; padding: 3px 2px 2px; -webkit-overflow-scrolling: touch; }
   .stats { display: grid; grid-template-columns: auto 1fr auto; gap: 5px 8px; align-items: center; font-size: 12.5px; }
   .stats .stLbl { color: #dbe6ff; font-weight: 800; white-space: nowrap; }
   .stats .stVal { font-size: 11.5px; font-weight: 900; color: #eef3ff; min-width: 24px; text-align: right; }
@@ -693,8 +698,8 @@
     .sSlotAv { width: 38px; height: 38px; }
     .rCard { min-height: 86px; }
   }
-  /* スマホ縦 320px 幅(320x568) コンパクト最適化(全体スクロール削減・文字切れ防止) */
-  @media (max-width: 359px) and (min-height: 540px) {
+  /* スマホ縦 320px 幅(320x500 / 320x568 等) コンパクト最適化(文字切れ防止・内容領域スクロール分離) */
+  @media (max-width: 359px) {
     #select .festInner { padding: 6px 8px 8px; gap: 6px; }
     .selTitleImg { max-height: 38px; }
     .selModeBadge { font-size: 11px; padding: 3px 9px; }
@@ -709,6 +714,7 @@
     .selHeroOrb .mk { font-size: 22px; margin-bottom: 4px; }
     .selHeroName { font-size: 18px; }
     .selStatsPanel, .selRosterPanel { padding: 7px 8px; }
+    .selRosterPanel { min-height: 98px; }
     .fSecTitle { font-size: 12px; margin-bottom: 5px; }
     .stats { font-size: 11.5px; gap: 4px 6px; }
     .segs i { height: 8px; }
@@ -728,8 +734,10 @@
     .selBody {
       display: grid;
       grid-template-columns: minmax(118px, 22%) minmax(0, 39%) minmax(0, 39%);
-      gap: 8px; align-items: stretch;
+      gap: 8px; align-items: stretch; overflow: hidden; padding: 0;
     }
+    .selBody > * { flex-shrink: initial; }
+    #select .fNav { padding-top: 4px; }
     .selSlotsWrap { min-height: 0; overflow-y: auto; }
     .selTeamLegend { display: none; }
     .selSlots { display: flex; flex-direction: column; gap: 5px; }
@@ -752,9 +760,10 @@
     .selHeroInfo { flex: 0 0 auto; align-items: center; gap: 3px; }
     .selHeroTags { justify-content: center; }
     .selHeroName { font-size: 19px; justify-content: center; }
-    .selSide { gap: 6px; }
+    .selSide { flex: initial; min-height: 0; overflow: hidden; gap: 6px; }
     .selStatsPanel { order: 1; padding: 6px 9px; }
-    .selRosterPanel { order: 2; padding: 6px 8px; min-height: 0; }
+    .selRosterPanel { flex: 1 1 0; order: 2; padding: 6px 8px; min-height: 0; }
+    .selRosterScroll { flex: 1 1 0; max-height: none; }
     .fSecTitle { font-size: 11.5px; margin-bottom: 4px; }
     .stats { font-size: 11px; gap: 3px 6px; }
     .stats .stVal { font-size: 10.5px; }
@@ -789,8 +798,10 @@
     .selBody {
       display: grid;
       grid-template-columns: 20fr 45fr 35fr;
-      gap: 16px; align-items: stretch;
+      gap: 16px; align-items: stretch; overflow: hidden; padding: 0;
     }
+    .selBody > * { flex-shrink: initial; }
+    #select .fNav { border-top-color: transparent; padding-top: 0; }
     .selSlotsWrap { min-height: 0; overflow-y: auto; padding: 2px; }
     .selTeamLegend { display: none; }
     .selSlots { display: flex; flex-direction: column; gap: 10px; }
@@ -822,8 +833,9 @@
     .selHeroTags { justify-content: center; gap: 8px; }
     .selSlotPill { font-size: 13px; padding: 3px 12px; }
     .selHeroName { font-size: 32px; justify-content: center; }
-    .selSide { gap: 12px; }
-    .selRosterPanel { order: 1; padding: 12px 14px; }
+    .selSide { flex: initial; min-height: 0; overflow: hidden; gap: 12px; }
+    .selRosterPanel { flex: 1 1 0; min-height: 0; order: 1; padding: 12px 14px; }
+    .selRosterScroll { flex: 1 1 0; max-height: none; }
     .selStatsPanel { order: 2; padding: 12px 14px; }
     .fSecTitle { font-size: 14px; margin-bottom: 8px; }
     .rGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -851,10 +863,16 @@
   .diffBtn[data-diff="normal"] { --dc: #3b82f6; --dc2: #2563eb; }
   .diffBtn[data-diff="strong"] { --dc: #f97316; --dc2: #ea580c; }
   .diffBtn[data-diff="master"] { --dc: #ec4899; --dc2: #e11d48; }
-  /* ===== v0.33 対戦設定画面(#setup) ===== */
-  #setup .festInner { max-width: 1040px; padding: 10px 14px 12px; gap: 10px; height: 100dvh; max-height: 100dvh; overflow-y: auto; }
+  /* ===== v0.33 対戦設定画面(#setup) / v0.34 実表示可能領域・領域分離対応 ===== */
+  #setup { overflow: hidden; }
+  #setup .festInner { max-width: 1040px; padding: 10px 14px 12px; gap: 8px; height: 100%; max-height: 100%; overflow: hidden; }
   .setupHead { flex: 0 0 auto; text-align: center; padding: 2px 0; }
-  .setupBody { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start; }
+  .setupBody {
+    flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start;
+    overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 6px;
+  }
+  #setup .fNav { flex: 0 0 auto; padding-top: 6px; border-top: 1px solid rgba(154, 174, 255, .18); }
   .setupCol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .setupCard { padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
   .setupModeVal { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -933,8 +951,9 @@
   @media (min-width: 520px) and (max-height: 539px) {
     #setup .festInner { padding: 5px 12px 6px; gap: 5px; overflow: hidden; }
     .setupHead .fTitle { font-size: 17px; }
-    .setupBody { grid-template-columns: 43fr 57fr; gap: 9px; align-items: stretch; overflow: hidden; }
-    .setupCol { gap: 5px; min-height: 0; overflow-y: auto; }
+    .setupBody { grid-template-columns: 43fr 57fr; gap: 9px; align-items: stretch; align-content: stretch; overflow: hidden; padding: 0; }
+    .setupCol { gap: 5px; min-height: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    #setup .fNav { padding-top: 4px; }
     .setupCard { padding: 6px 9px; gap: 5px; border-radius: 12px; }
     .setupCard .fSecTitle { margin-bottom: 1px; font-size: 11.5px; }
     .setupModeVal { padding: 4px 8px; }
@@ -962,7 +981,8 @@
   /* PC版 対戦設定(横2カラム・ゆったり) */
   @media (min-width: 900px) and (min-height: 540px) {
     #setup .festInner { padding: 16px 24px 20px; gap: 14px; justify-content: space-between; overflow: hidden; }
-    .setupBody { grid-template-columns: 42fr 58fr; gap: 18px; align-items: start; margin: auto 0; }
+    .setupBody { grid-template-columns: 42fr 58fr; gap: 18px; align-items: start; align-content: start; align-content: safe center; margin: 0; }
+    #setup .fNav { border-top-color: transparent; padding-top: 0; }
     .setupCol { gap: 14px; }
     .setupCard { padding: 16px 18px; gap: 12px; }
     .setupModeName { font-size: 19px; }
@@ -4383,7 +4403,7 @@ function reset() {
   layout(); updateHUD();
 }
 // 新しい試合:盤面を作り直して開始カウントダウンから(再戦・設定を閉じたとき・↻も同じ)
-function newMatch() { jingleStop(); voiceStop(); bgmStop(0.15); applyChars(); reset(); phase = 'countdown'; cdT = 3; cdShown = 0; showStageTag(); bgmPickNextBattle(); bgmPreload(); voicePreloadAll(); preloadShutterSe(); } // v0.24/v0.32/v0.33 カウントダウン中は無音・次試合の対戦BGM/ボイス/シャッターSEを先読み
+function newMatch() { if (typeof resetLoopGuard === 'function') resetLoopGuard(); jingleStop(); voiceStop(); bgmStop(0.15); applyChars(); reset(); phase = 'countdown'; cdT = 3; cdShown = 0; showStageTag(); bgmPickNextBattle(); bgmPreload(); voicePreloadAll(); preloadShutterSe(); } // v0.24/v0.32/v0.33 カウントダウン中は無音・次試合の対戦BGM/ボイス/シャッターSEを先読み
 // v0.14 試合開始のときにステージ名を出す(カウントダウンの間。おまかせのときは選ばれたステージ)
 function showStageTag() {
   const el = $('stageTag'), m = MAPS[S.stageId]; el.className = ''; void el.offsetWidth;
@@ -4939,6 +4959,7 @@ const isMenu = name => name === 'title' || name === 'mode' || name === 'select' 
 const TITLE_SUB = ['howto', 'news', 'credit']; // v0.25 タイトルから開いて、タイトルへ戻るだけの画面(行き来で試合の状態を作り直さない)
 const FLOW_SCREENS = ['mode', 'select', 'setup']; // v0.33 準備フロー内の行き来では選択状態を保持し不要な reset() を行わない
 function showScreen(name) {
+  if (typeof resetLoopGuard === 'function') resetLoopGuard();
   jingleStop(); voiceStop(); // v0.32/v0.33 画面遷移時にリザルトジングル・ボイスを停止
   if (isMenu(name)) exitDebug(); // デバッグ対戦から出るときは、通常の対戦の設定に戻す
   $('title').style.display = name === 'title' ? 'block' : 'none';
@@ -5765,17 +5786,41 @@ function howDemoDraw(dm, clock) {
     c.lineWidth = 3; c.strokeStyle = '#1b1f2a'; c.strokeText(f.text, x, y); c.fillStyle = '#ffe27a'; c.fillText(f.text, x, y); c.globalAlpha = 1;
   }
 }
+const LOOP_MAX_CONSEC_ERR = 5; // 連続例外による無制限再試行を防止する上限(一時的例外からの復帰は維持)
+let howLoopErrors = 0, howLoopConsecErrors = 0, howLoopHalted = false, howLoopLastError = null;
 function howLoop(now) {
-  const dt = Math.max(0, Math.min(.1, (now - howDemo.last) / 1000)); howDemo.last = now;
-  for (const dm of howDemo.list) {
-    if (dm.t >= HOWTO_DEMOS[dm.id].dur) { dm.hold += dt; if (dm.hold > 1.2) howDemoReset(dm); } // 終わったら少し止めて、最初から繰り返す
-    else { dm.acc += dt; while (dm.acc >= FIXED && dm.t < HOWTO_DEMOS[dm.id].dur) { howDemoTick(dm); dm.acc -= FIXED; } }
-    howDemoDraw(dm, now / 1000);
+  howDemo.raf = 0;
+  try {
+    const tNow = Number.isFinite(now) ? now : performance.now();
+    const dt = Math.max(0, Math.min(.1, (tNow - howDemo.last) / 1000)); howDemo.last = tNow;
+    if (!document.hidden) {
+      for (const dm of howDemo.list) {
+        if (dm.t >= HOWTO_DEMOS[dm.id].dur) { dm.hold += dt; if (dm.hold > 1.2) howDemoReset(dm); } // 終わったら少し止めて、最初から繰り返す
+        else { dm.acc += dt; while (dm.acc >= FIXED && dm.t < HOWTO_DEMOS[dm.id].dur) { howDemoTick(dm); dm.acc -= FIXED; } }
+        howDemoDraw(dm, tNow / 1000);
+      }
+    }
+    howLoopConsecErrors = 0;
+  } catch (err) {
+    howLoopErrors++;
+    howLoopConsecErrors++;
+    howLoopLastError = {
+      name: err && err.name ? String(err.name) : 'Error',
+      message: err && err.message ? String(err.message) : String(err),
+      at: performance.now(),
+      count: howLoopErrors,
+    };
+    try { console.error('[tric-crac howLoop]', err); } catch (_) {}
+    if (howLoopConsecErrors >= LOOP_MAX_CONSEC_ERR) {
+      howLoopHalted = true;
+      try { console.error('[tric-crac howLoop] 連続例外上限到達のためデモループを一時停止しました', howLoopLastError); } catch (_) {}
+    }
+  } finally {
+    howDemo.raf = (!howLoopHalted && howDemo.list.length) ? requestAnimationFrame(howLoop) : 0;
   }
-  howDemo.raf = howDemo.list.length ? requestAnimationFrame(howLoop) : 0;
 }
 // 説明用の動きをすべて止めて捨てる(項目を閉じる・ほかの画面へ移るとき)
-function howStop() { if (howDemo.raf) cancelAnimationFrame(howDemo.raf); howDemo.raf = 0; howDemo.list = []; }
+function howStop() { if (howDemo.raf) cancelAnimationFrame(howDemo.raf); howDemo.raf = 0; howDemo.list = []; howLoopHalted = false; howLoopConsecErrors = 0; }
 function howDemoAdd(box, id, cap) {
   const el = document.createElement('div'); el.className = 'howDemo';
   el.innerHTML = '<canvas></canvas><div class="cap" aria-live="polite"></div><button class="again">↻ もう一度</button>';
@@ -6029,8 +6074,11 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('keyup', e => { human.keys.delete(e.code); downKeys.delete(e.code); if (rs) rs.blockKeys.delete(e.code); });
-window.addEventListener('blur', () => { releaseInputs(); downKeys.clear(); }); // フォーカスを失ったら押しっぱなしを解除
-document.addEventListener('visibilitychange', () => { if (document.hidden) releaseInputs(); bgmVisible(!document.hidden); }); // v0.24 画面が隠れている間は試合が進まないので、BGM も止めておく
+window.addEventListener('blur', () => { appSuspended = true; releaseInputs(); downKeys.clear(); }); // フォーカスを失ったら押しっぱなしを解除
+window.addEventListener('focus', () => onAppResume('focus'));
+window.addEventListener('pagehide', () => onAppSuspend('pagehide'));
+window.addEventListener('pageshow', e => onAppResume(e && e.persisted ? 'pageshow-bfcache' : 'pageshow'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) onAppSuspend('visibilitychange'); else onAppResume('visibilitychange'); }); // v0.24/v0.34 画面離脱時は停止・復帰時はループ/入力/音声を安全復旧
 for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (!e.target.closest('#settings, .screen, .dbgTbl, #banner .bnBody')) e.preventDefault(); }, { passive: false }); // .dbgTbl:デバッグ戦績表 / #banner .bnBody:リザルト結果領域の縦スクロール許可
 
@@ -6098,6 +6146,22 @@ function attachAudioStateListener(ctx) {
   } catch (_) {}
 }
 function ensureAudio() {
+  let wasClosed = false, savedLoop = null;
+  if (actx && actx.state === 'closed') {
+    wasClosed = true;
+    // 閉鎖前のループ再生位置を控えた上で、古い音声ノード・フェード待ち参照を即時解放する
+    if (bgmActive && bgmActive.mode === 'loop' && bgmActive.duration > 0) {
+      const off = ((bgmActive.startOffset + Math.max(0, (actx.currentTime || 0) - bgmActive.startedAt) * bgmActive.rate) % bgmActive.duration + bgmActive.duration) % bgmActive.duration;
+      savedLoop = { key: bgmActive.key, url: bgmActive.url, offset: off };
+    } else if (bgmPaused && bgmPaused.mode === 'loop') {
+      savedLoop = { key: bgmPaused.key, url: bgmPaused.url, offset: bgmPaused.offset || 0 };
+    }
+    try { if (typeof bgmPurgeNodes === 'function') bgmPurgeNodes(); } catch (_) {}
+    try { if (typeof jingleStop === 'function') jingleStop(); } catch (_) {}
+    try { if (typeof voiceStop === 'function') voiceStop(); } catch (_) {}
+    try { if (resBus) resBus.disconnect(); } catch (_) {}
+    actx = null; noiseBuf = null; resBus = null; bgmInterrupted = false;
+  }
   if (!actx) {
     try {
       actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -6108,6 +6172,11 @@ function ensureAudio() {
     } catch (_) { actx = null; }
   }
   if (!actx) return;
+  if (wasClosed) {
+    // 現在の画面・試合状態から BGM 復帰先を復元(リザルトはジングル再演せず結果BGM、対戦中は同曲を試合経過位置から)
+    if (typeof bgmRestoreAfterContextReset === 'function') bgmRestoreAfterContextReset(savedLoop);
+    if (actx.state === 'running') { bgmInterrupted = false; return; }
+  }
   if (actx.state === 'running') {
     const was = bgmInterrupted;
     bgmInterrupted = false;
@@ -6142,33 +6211,35 @@ function noiseHit(at, vol, freq, dest) {
 let resBus = null; // 結果発表の音の出口(試合ごとに作り、片付けで切り離す)
 function resOut() { if (!resBus) { resBus = actx.createGain(); resBus.connect(actx.destination); } return resBus; }
 function sfx(kind, v = 1) {
-  if (!actx || RULES.sound !== 'on') return;
-  if (kind === 'place') tone('triangle', 660, 880, .08, .18);
-  else if (kind === 'deny') tone('square', 160, 120, .1, .08);
-  else if (kind === 'end') { tone('triangle', 1046, 1050, .18, .2); tone('triangle', 880, 440, .5, .18); }
-  else if (kind === 'cd') tone('triangle', 523, 525, .14, .2);
-  else if (kind === 'go') { tone('triangle', 784, 1046, .3, .22); tone('sine', 1046, 1050, .3, .12); }
-  else if (kind === 'tick') tone('sine', 988, 990, .07, .12);
-  else if (kind === 'item') { [784, 988, 1318].forEach((f, k) => tone('triangle', f, f * 1.01, .1, .16, k * .06)); } // v0.17 アイテムを取った
-  else if (kind === 'kick') tone('square', 300, 520, .07, .08); // v0.17 花火を蹴った
-  else if (kind === 'crack') { noiseHit(0, .12, 1400, actx.destination); tone('square', 220, 90, .1, .06); } // v0.16 壊せる物が壊れた
-  // ----- 結果発表(v0.8) -----
-  else if (kind === 'roll') { // 打ち上げ予告のロール音:だんだん速く・大きく(約1秒)
-    const B = resOut(); let at = 0;
-    for (let k = 0; k < 18; k++) { noiseHit(at, .12 + k * .012, 900 + k * 40, B); at += Math.max(.03, .1 - k * .005); }
-    tone('sine', 220, 440, .95, .05, 0, B);
-  } else if (kind === 'win') { const B = resOut(); [523, 659, 784, 1046].forEach((f, k) => tone('triangle', f, f * 1.003, k === 3 ? .6 : .18, .2, k * .09, B)); tone('sine', 1568, 1570, .5, .06, .27, B); }
-  else if (kind === 'lose') { const B = resOut(); tone('sine', 392, 390, .28, .16, 0, B); tone('sine', 330, 328, .28, .14, .22, B); tone('sine', 262, 250, .55, .14, .44, B); }
-  else if (kind === 'draw') { const B = resOut(); tone('triangle', 659, 660, .2, .17, 0, B); tone('triangle', 659, 660, .4, .17, .2, B); }
-  else if (kind === 'boom') { const B = resOut(); noiseHit(0, .22, 500, B); tone('sine', 260, 80, .3, .12, 0, B); }
-  else if (kind === 'chain') { const f = 520 * Math.pow(1.12, Math.min(v, 8)); tone('triangle', f, f * 1.5, .16, .16); }
-  else if (kind === 'stun') { tone('sine', 700, 200, .4, .25); setTimeout(() => actx && tone('sine', 500, 160, .3, .15), 120); }
-  else if (kind === 'pop') {
-    const t = actx.currentTime, s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-    s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(300, t + .3);
-    g.gain.setValueAtTime(.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + .32); s.connect(f).connect(g).connect(actx.destination); s.start(t); s.stop(t + .35);
-    tone('sine', 320, 70, .25, .35 * v);
-  }
+  if (!actx || RULES.sound !== 'on' || actx.state !== 'running') return;
+  try {
+    if (kind === 'place') tone('triangle', 660, 880, .08, .18);
+    else if (kind === 'deny') tone('square', 160, 120, .1, .08);
+    else if (kind === 'end') { tone('triangle', 1046, 1050, .18, .2); tone('triangle', 880, 440, .5, .18); }
+    else if (kind === 'cd') tone('triangle', 523, 525, .14, .2);
+    else if (kind === 'go') { tone('triangle', 784, 1046, .3, .22); tone('sine', 1046, 1050, .3, .12); }
+    else if (kind === 'tick') tone('sine', 988, 990, .07, .12);
+    else if (kind === 'item') { [784, 988, 1318].forEach((f, k) => tone('triangle', f, f * 1.01, .1, .16, k * .06)); } // v0.17 アイテムを取った
+    else if (kind === 'kick') tone('square', 300, 520, .07, .08); // v0.17 花火を蹴った
+    else if (kind === 'crack') { noiseHit(0, .12, 1400, actx.destination); tone('square', 220, 90, .1, .06); } // v0.16 壊せる物が壊れた
+    // ----- 結果発表(v0.8) -----
+    else if (kind === 'roll') { // 打ち上げ予告のロール音:だんだん速く・大きく(約1秒)
+      const B = resOut(); let at = 0;
+      for (let k = 0; k < 18; k++) { noiseHit(at, .12 + k * .012, 900 + k * 40, B); at += Math.max(.03, .1 - k * .005); }
+      tone('sine', 220, 440, .95, .05, 0, B);
+    } else if (kind === 'win') { const B = resOut(); [523, 659, 784, 1046].forEach((f, k) => tone('triangle', f, f * 1.003, k === 3 ? .6 : .18, .2, k * .09, B)); tone('sine', 1568, 1570, .5, .06, .27, B); }
+    else if (kind === 'lose') { const B = resOut(); tone('sine', 392, 390, .28, .16, 0, B); tone('sine', 330, 328, .28, .14, .22, B); tone('sine', 262, 250, .55, .14, .44, B); }
+    else if (kind === 'draw') { const B = resOut(); tone('triangle', 659, 660, .2, .17, 0, B); tone('triangle', 659, 660, .4, .17, .2, B); }
+    else if (kind === 'boom') { const B = resOut(); noiseHit(0, .22, 500, B); tone('sine', 260, 80, .3, .12, 0, B); }
+    else if (kind === 'chain') { const f = 520 * Math.pow(1.12, Math.min(v, 8)); tone('triangle', f, f * 1.5, .16, .16); }
+    else if (kind === 'stun') { tone('sine', 700, 200, .4, .25); setTimeout(() => { if (actx && actx.state === 'running' && RULES.sound === 'on') { try { tone('sine', 500, 160, .3, .15); } catch (_) {} } }, 120); }
+    else if (kind === 'pop') {
+      const t = actx.currentTime, s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+      s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(300, t + .3);
+      g.gain.setValueAtTime(.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + .32); s.connect(f).connect(g).connect(actx.destination); s.start(t); s.stop(t + .35);
+      tone('sine', 320, 70, .25, .35 * v);
+    }
+  } catch (_) {}
 }
 // ===== BGM・ジングル(v0.24 基盤 / v0.28 外部ファイル化 / v0.32 画面別BGM・対戦5曲シャッフル・勝敗ジングル) =====
 /* ・画面別 BGM(ループ): タイトル/モード選択/あそびかた(およびタイトル配下)は OP 曲、キャラ選択/ステージ選択はセレクト曲、リザルトは勝敗ジングル終了後にリザルト曲
@@ -6304,7 +6375,7 @@ function bgmTargetMatchesCurrent(t = bgmTarget) {
 function bgmEntry(url) {
   if (!url) return null;
   let e = bgmCache.get(url);
-  if (!e) { e = { buf: null, end: 0, loading: false, promise: null, usedAt: 0 }; bgmCache.set(url, e); }
+  if (!e) { e = { buf: null, end: 0, loading: false, promise: null, usedAt: 0, loadId: 0 }; bgmCache.set(url, e); }
   return e;
 }
 // デコード済み対戦 BGM キャッシュを原則 battleCacheMax(2) 曲以下に整理(再生中・フェード中・ターゲット・選曲中・読み込み中は保護)
@@ -6352,17 +6423,28 @@ function bgmRate() {
   const T = RULES.time || 90, E = bgmEnd || (bgmBuf ? bgmBuf.duration : 0), D = bgmBuf ? bgmBuf.duration : 0;
   return E > 0 && T > E && T - E <= BGM.fitMax && T <= D + BGM.loopOver ? E / T : 1;
 }
+let audioLoadSeq = 0;
 function audioLoadUrl(url, measureEnd = true) {
   if (!url || !actx) return Promise.resolve(null);
   const e = bgmEntry(url);
   if (e.buf) { e.usedAt = ++bgmUseSeq; return Promise.resolve(e); }
   // 読み込み中は同一 Promise を共有し多重取得を防止。過去の失敗は永続キャッシュせず次回必要時に再取得可能とする
   if (e.promise) return e.promise;
-  e.loading = true; bgmLoading = true;
-  const p = fetch(url)
+  const ctx = actx;
+  const loadId = ++audioLoadSeq;
+  e.loading = true; e.loadId = loadId; bgmLoading = true;
+  let p = null;
+  const isCurrent = () => bgmCache.get(url) === e && e.loadId === loadId && e.promise === p;
+  p = fetch(url)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-    .then(ab => actx.decodeAudioData(ab))
+    .then(ab => {
+      if (!isCurrent()) return null;
+      if (!ctx || ctx.state === 'closed' || actx !== ctx) throw new Error('AudioContext closed');
+      return ctx.decodeAudioData(ab);
+    })
     .then(b => {
+      if (!isCurrent()) return null;
+      if (!b || !ctx || ctx.state === 'closed' || actx !== ctx) throw new Error('AudioContext closed');
       e.buf = b; e.end = measureEnd ? bgmMeasureEnd(b) : b.duration; e.usedAt = ++bgmUseSeq;
       e.loading = false; e.promise = null; bgmLoading = bgmHasLoading();
       if (bgmCurUrl === url) { bgmBuf = e.buf; bgmEnd = e.end; }
@@ -6370,6 +6452,7 @@ function audioLoadUrl(url, measureEnd = true) {
       return e;
     })
     .catch(() => {
+      if (!isCurrent()) return null;
       e.loading = false; e.promise = null; bgmLoading = bgmHasLoading();
       if (!e.buf) bgmCache.delete(url);
       return null;
@@ -6391,6 +6474,30 @@ function bgmDisconnectNode(rec) {
   try { rec.src.disconnect(); } catch (_) {}
   try { rec.gain.disconnect(); } catch (_) {}
   if (rec.url && isBattleUrl(rec.url)) bgmPruneBattleCache();
+}
+// AudioContext 閉鎖・再生成時の即時ノード解放(フェード待ち bgmFading も含め全ノードを即時停止・解放し、bgmTarget は破棄しない)
+function bgmPurgeNodes() {
+  bgmPlaySeq++;
+  const nodes = [];
+  if (bgmActive) nodes.push(bgmActive);
+  for (const r of bgmFading) nodes.push(r);
+  bgmActive = null; bgmSrc = null; bgmGain = null;
+  bgmFading.clear();
+  for (const r of nodes) {
+    try { r.src.onended = null; } catch (_) {}
+    try { r.src.stop(); } catch (_) {}
+    try { r.src.disconnect(); } catch (_) {}
+    try { r.gain.disconnect(); } catch (_) {}
+  }
+  for (const [u, e] of [...bgmCache.entries()]) {
+    if (!e.buf) { e.loading = false; e.promise = null; e.loadId = 0; bgmCache.delete(u); }
+  }
+  bgmLoading = bgmHasLoading();
+  if (typeof voiceCache !== 'undefined') {
+    for (const [u, e] of [...voiceCache.entries()]) {
+      if (!e.buf) { e.loading = false; e.promise = null; e.loadId = 0; voiceCache.delete(u); }
+    }
+  }
 }
 function bgmFadeOutActive(fade = BGM.fadeSwitch) {
   const rec = bgmActive;
@@ -6419,19 +6526,27 @@ function bgmStartNode(e, { mode, key, url, vol, offset = 0, fadeIn = BGM.fadeSwi
   if (!loop && at >= D) return;
   e.usedAt = ++bgmUseSeq;
   bgmFadeOutActive(Math.min(0.08, fadeIn));
-  const s = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime, fi = Math.max(0.02, fadeIn);
-  s.buffer = e.buf; s.loop = loop; s.playbackRate.value = rate;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + fi);
-  s.connect(g).connect(actx.destination);
-  const rec = { src: s, gain: g, mode, key, url, rate, startedAt: t, startOffset: at, duration: D };
-  s.onended = () => {
-    if (bgmActive === rec) { bgmActive = null; bgmSrc = null; bgmGain = null; }
-    bgmDisconnectNode(rec);
-  };
-  s.start(t, at);
-  bgmActive = rec; bgmSrc = s; bgmGain = g;
-  bgmCurUrl = url; bgmBuf = e.buf; bgmEnd = e.end;
-  if (isBattle) bgmPruneBattleCache();
+  let s = null, g = null, rec = null;
+  try {
+    s = actx.createBufferSource(); g = actx.createGain();
+    const t = actx.currentTime, fi = Math.max(0.02, fadeIn);
+    s.buffer = e.buf; s.loop = loop; s.playbackRate.value = rate;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + fi);
+    s.connect(g).connect(actx.destination);
+    rec = { src: s, gain: g, mode, key, url, rate, startedAt: t, startOffset: at, duration: D };
+    s.onended = () => {
+      if (bgmActive === rec) { bgmActive = null; bgmSrc = null; bgmGain = null; }
+      bgmDisconnectNode(rec);
+    };
+    s.start(t, at);
+    bgmActive = rec; bgmSrc = s; bgmGain = g;
+    bgmCurUrl = url; bgmBuf = e.buf; bgmEnd = e.end;
+    if (isBattle) bgmPruneBattleCache();
+  } catch (_) {
+    if (rec) bgmDisconnectNode(rec);
+    else { try { if (s) s.disconnect(); } catch (_) {} try { if (g) g.disconnect(); } catch (_) {} }
+    bgmActive = null; bgmSrc = null; bgmGain = null;
+  }
 }
 function bgmSetLoop(key, fade = BGM.fadeSwitch, offset = 0) {
   if (isLabOpen()) { bgmStop(0.15); return; }
@@ -6537,6 +6652,42 @@ function bgmRestoreCurrent(fade = BGM.fadeSwitch) {
   if (isResultRevealed()) {
     bgmSetLoop('result', BGM.fadeResultIn);
   }
+}
+// AudioContext 閉鎖→再生成後に現在の画面・試合状態から BGM 復帰先を復元する
+function bgmRestoreAfterContextReset(savedLoop = null) {
+  bgmPaused = null; bgmPausedAt = -1;
+  if (isLabOpen() || (settingsOpen() && setFrom === 'battle')) {
+    bgmTarget = null; bgmWant = false;
+    return;
+  }
+  const sk = screenBgmKey(phase);
+  if (sk) {
+    const off = (savedLoop && savedLoop.key === sk) ? savedLoop.offset : 0;
+    bgmTarget = null;
+    bgmSetLoop(sk, BGM.fadeSwitch, off);
+    return;
+  }
+  if (phase === 'play' && S && S.started && !S.ended) {
+    const url = bgmBattleUrl();
+    if (!url) { bgmTarget = null; bgmWant = false; return; }
+    const key = bgmBattleKey(), vol = bgmVolFor(key);
+    bgmCurUrl = url;
+    bgmTarget = { mode: 'battle', key, url, vol, matchId: bgmMatchSeq };
+    bgmWant = true;
+    if (RULES.bgm === 'on' && audioCanRun() && !document.hidden) {
+      bgmResumeTarget(BGM.fadeIn);
+    }
+    return;
+  }
+  if (isResultRevealed()) {
+    // リザルト画面ではジングルを再演せず、結果 BGM へ移行する
+    jingleStop();
+    bgmTarget = null;
+    const off = (savedLoop && savedLoop.key === 'result') ? savedLoop.offset : 0;
+    bgmSetLoop('result', BGM.fadeResultIn, off);
+    return;
+  }
+  bgmTarget = null; bgmWant = false;
 }
 // 画面表示中の音声中断(visibilitychange を伴わない suspended/interrupted)から復帰した際に、対戦 BGM の再生位置ズレを検出・再同期する
 function bgmResyncAfterResume() {
@@ -6710,7 +6861,10 @@ function bgmVisible(on) {
 }
 // 自動再生制限・バックグラウンド中断からの解除フック(起動時に1回だけ登録し、イベントリスナー重複・リークを防止)
 (() => {
-  const onGesture = () => { if (!actx || actx.state !== 'running') ensureAudio(); };
+  const onGesture = () => {
+    if (typeof ensureLoop === 'function') ensureLoop(false);
+    if (!actx || actx.state !== 'running') ensureAudio();
+  };
   for (const ev of ['pointerdown', 'touchstart', 'keydown', 'click']) {
     document.addEventListener(ev, onGesture, { capture: true, passive: true });
   }
@@ -6760,18 +6914,37 @@ let voiceSeq = 0, voiceMatchId = 0, voiceActive = null;
 function voiceIsOn() { return !!(VOICE.enabled && OPTIONS.voice === 'on'); }
 function voiceShouldPlaySe() { return !!(VOICE.playSeWithVoice || !voiceIsOn()); }
 function voiceVolFor(key) { return VOICE.vol * (VOICE.trackVol[key] ?? 1); }
+let voiceLoadSeq = 0;
 function voiceLoadUrl(url) {
   if (!url || !actx) return Promise.resolve(null);
   let e = voiceCache.get(url);
   if (e && e.buf) return Promise.resolve(e);
   if (e && e.promise) return e.promise;
-  if (!e) { e = { buf: null, loading: false, promise: null }; voiceCache.set(url, e); }
-  e.loading = true;
-  const p = fetch(url)
+  if (!e) { e = { buf: null, loading: false, promise: null, loadId: 0 }; voiceCache.set(url, e); }
+  const ctx = actx;
+  const loadId = ++voiceLoadSeq;
+  e.loading = true; e.loadId = loadId;
+  let p = null;
+  const isCurrent = () => voiceCache.get(url) === e && e.loadId === loadId && e.promise === p;
+  p = fetch(url)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-    .then(ab => actx.decodeAudioData(ab))
-    .then(b => { e.buf = b; e.loading = false; e.promise = null; return e; })
-    .catch(() => { e.loading = false; e.promise = null; if (!e.buf) voiceCache.delete(url); return null; });
+    .then(ab => {
+      if (!isCurrent()) return null;
+      if (!ctx || ctx.state === 'closed' || actx !== ctx) throw new Error('AudioContext closed');
+      return ctx.decodeAudioData(ab);
+    })
+    .then(b => {
+      if (!isCurrent()) return null;
+      if (!b || !ctx || ctx.state === 'closed' || actx !== ctx) throw new Error('AudioContext closed');
+      e.buf = b; e.loading = false; e.promise = null;
+      return e;
+    })
+    .catch(() => {
+      if (!isCurrent()) return null;
+      e.loading = false; e.promise = null;
+      if (!e.buf) voiceCache.delete(url);
+      return null;
+    });
   e.promise = p;
   return p;
 }
@@ -6845,7 +7018,7 @@ function voicePlay(key) {
   voiceLoadUrl(url).then(loaded => startBuf(loaded, true));
 }
 window.__voice = {
-  VOICE, voiceCache, voicePlay, voiceStop, voiceStopActive, voicePreloadAll, voiceIsOn, voiceShouldPlaySe,
+  VOICE, voiceCache, voiceLoadUrl, voicePlay, voiceStop, voiceStopActive, voicePreloadAll, voiceIsOn, voiceShouldPlaySe,
   getState: () => ({
     enabled: VOICE.enabled,
     opt: OPTIONS.voice,
@@ -6857,25 +7030,116 @@ window.__voice = {
 };
 function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
 
-// ===== ループ =====
-let last = performance.now(), clock = 0, acc = 0;
-function loop(now) {
-  const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; clock += dt; // 最初のフレームの時刻が少し前になることがあるので負にしない
-  if (!settingsOpen() && !isMenu(phase)) {
-    updatePhase(dt);
-    acc += dt;
-    while (acc >= FIXED) { // ルール処理は固定時間刻み、描画は端末のフレームに合わせる
-      if (phase === 'play' && S.started && !S.ended) {
-        const inputs = [humanInput(S, FIXED), ...cpus.map(c => c.input(S, FIXED))];
-        step(S, inputs, FIXED); humanAfterStep(S, FIXED);
-      }
-      acc -= FIXED;
-    }
-    consumeEvents(S); updateFx(dt); updateCam(dt); updateHUD(); updateItemUI(dt); // updateItemUI(v0.20)
-    render(S, clock); updateResFx(dt); drawResFx();
-  } else acc = 0;
-  requestAnimationFrame(loop);
+// ===== ループ & 復帰ライフサイクル(v0.34 別ウィンドウ・アプリ復帰時の rAF 停止/例外耐性・連続例外上限・AudioContext/入力復旧) =====
+let last = performance.now(), clock = 0, acc = 0, rafId = 0, lastLoopAt = performance.now();
+let loopErrors = 0, loopConsecErrors = 0, loopHalted = false, loopLastError = null, appSuspended = false, resumeCount = 0;
+function scheduleLoop() {
+  if (rafId || loopHalted) return;
+  rafId = requestAnimationFrame(loop);
 }
+function resetLoopGuard() {
+  const wasHalted = loopHalted;
+  loopHalted = false; loopConsecErrors = 0;
+  if (wasHalted) { last = performance.now(); acc = 0; scheduleLoop(); }
+}
+function ensureLoop(force = false) {
+  if (loopHalted && !force) return;
+  if (force && loopHalted) { loopHalted = false; loopConsecErrors = 0; }
+  const now = performance.now();
+  if (force || !rafId || now - lastLoopAt > 250) {
+    if (rafId) { try { cancelAnimationFrame(rafId); } catch (_) {} rafId = 0; }
+    last = now; acc = 0;
+    scheduleLoop();
+  }
+}
+function ensureHowLoop() {
+  if (howLoopHalted || !howDemo || !howDemo.list || !howDemo.list.length) return;
+  if (howDemo.raf) { try { cancelAnimationFrame(howDemo.raf); } catch (_) {} howDemo.raf = 0; }
+  howDemo.last = performance.now();
+  howDemo.raf = requestAnimationFrame(howLoop);
+}
+function onAppSuspend(reason = '') {
+  appSuspended = true;
+  releaseInputs(); downKeys.clear();
+  acc = 0;
+  bgmVisible(false);
+}
+function onAppResume(reason = '') {
+  if (document.hidden) return;
+  resumeCount++;
+  const wasSuspended = appSuspended;
+  appSuspended = false;
+  if (wasSuspended) { releaseInputs(); downKeys.clear(); }
+  last = performance.now(); acc = 0;
+  if (!isMenu(phase)) { try { layout(); } catch (_) {} }
+  if (!loopHalted) ensureLoop(true);
+  ensureHowLoop();
+  ensureAudio();
+  bgmVisible(true);
+  if (!loopHalted && !settingsOpen() && !isMenu(phase) && S) {
+    try { updateHUD(); render(S, clock); drawResFx(); } catch (err) {
+      try { console.error('[tric-crac resume render]', err); } catch (_) {}
+    }
+  }
+}
+function loop(now) {
+  rafId = 0;
+  const tNow = Number.isFinite(now) ? now : performance.now();
+  lastLoopAt = performance.now();
+  const dt = Math.max(0, Math.min(.1, (tNow - last) / 1000)); last = tNow; // 最初のフレームの時刻が少し前になることがあるので負にしない
+  try {
+    if (document.hidden) {
+      acc = 0;
+    } else if (!settingsOpen() && !isMenu(phase)) {
+      clock += dt;
+      updatePhase(dt);
+      acc += dt;
+      while (acc >= FIXED) { // ルール処理は固定時間刻み、描画は端末のフレームに合わせる
+        if (phase === 'play' && S.started && !S.ended) {
+          const inputs = [humanInput(S, FIXED), ...cpus.map(c => c.input(S, FIXED))];
+          step(S, inputs, FIXED); humanAfterStep(S, FIXED);
+        }
+        acc -= FIXED;
+      }
+      consumeEvents(S); updateFx(dt); updateCam(dt); updateHUD(); updateItemUI(dt); // updateItemUI(v0.20)
+      render(S, clock); updateResFx(dt); drawResFx();
+    } else {
+      clock += dt;
+      acc = 0;
+    }
+    loopConsecErrors = 0;
+  } catch (err) {
+    loopErrors++;
+    loopConsecErrors++;
+    loopLastError = {
+      name: err && err.name ? String(err.name) : 'Error',
+      message: err && err.message ? String(err.message) : String(err),
+      at: performance.now(),
+      count: loopErrors,
+    };
+    acc = 0;
+    try { console.error('[tric-crac loop]', err); } catch (_) {}
+    if (loopConsecErrors >= LOOP_MAX_CONSEC_ERR) {
+      loopHalted = true;
+      releaseInputs(); downKeys.clear();
+      try { console.error('[tric-crac loop] 連続例外上限到達のためメインループを一時停止しました', loopLastError); } catch (_) {}
+    }
+  } finally {
+    if (!loopHalted) scheduleLoop();
+  }
+}
+window.__lifecycle = {
+  LOOP_MAX_CONSEC_ERR, ensureLoop, ensureHowLoop, resetLoopGuard, onAppSuspend, onAppResume,
+  getState: () => ({
+    rafId, lastLoopAt, clock, acc, appSuspended, resumeCount,
+    loopErrors, loopConsecErrors, loopHalted, loopLastError: loopLastError ? { ...loopLastError } : null,
+    howLoopErrors, howLoopConsecErrors, howLoopHalted, howLoopLastError: howLoopLastError ? { ...howLoopLastError } : null,
+    hidden: document.hidden,
+    audioState: actx ? actx.state : 'none',
+    phase,
+    howRaf: howDemo ? howDemo.raf : 0,
+  }),
+};
 
 // ===== 検証用:CPU同士の自動対戦(画面には出ない。ブラウザのコンソールから __sim(100) で実行) =====
 // chars を渡すとキャラIDを指定できる(いまは全員同性能なので結果は変わらないはず)
@@ -7530,7 +7794,7 @@ window.__charFx = {
 };
 window.__lab = { lab, runMatch, labAggregate, labTeamAggregate, wilson, PRESETS: LAB_PRESETS };
 
-syncRules(); applyChars(); showScreen('title'); initLab(); requestAnimationFrame(loop);
+syncRules(); applyChars(); showScreen('title'); initLab(); scheduleLoop();
 </script>
 </body>
 </html>
