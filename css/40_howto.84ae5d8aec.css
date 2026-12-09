@@ -1,0 +1,64 @@
+/* tric crac css/40_howto.css — あそびかた・チームの絵(v0.35 の <style> 587〜649 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* v0.25 あそびかた:タイトルと同じ明るい画面。一覧はカード、説明は短い文・アイコン・小さな盤面の動き */
+  #howto { background: #fefefe; color: #3a3340; }
+  #howto .inner { max-width: 560px; padding: 16px 14px 32px; }
+  #howto h2 { font-size: 20px; margin: 0 0 14px; letter-spacing: .1em; color: #8a7a3a; text-align: center; }
+  .howGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .howCard { display: flex; align-items: center; gap: 10px; border: 2px solid #ece6da; border-radius: 16px; padding: 10px 10px; background: #fff; color: #3a3340;
+    font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 0 #ddd3c0; min-width: 0; }
+  .howCard:hover, .howCard:focus-visible { border-color: #ffb21e; outline: none; }
+  .howCard:active { transform: translateY(3px); box-shadow: 0 1px 0 #ddd3c0; }
+  .howCard .ic { flex: 0 0 40px; height: 40px; border-radius: 12px; background: #f6f1e6; display: grid; place-items: center; font-size: 23px; }
+  .howCard .tx { display: flex; flex-direction: column; min-width: 0; }
+  .howCard .nm { font-size: 16px; font-weight: 900; }
+  .howCard .ds { font-size: 11.5px; font-weight: 700; color: #7a7080; line-height: 1.35; }
+  .howBack { display: block; margin: 18px auto 0; background: #ece6da !important; color: #3a3340 !important; }
+  .howHead { position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px; margin-bottom: 8px; }
+  .howHead h2 { margin: 0 !important; padding: 0 76px; }
+  .howBackBtn { position: absolute; left: 0; top: 50%; transform: translateY(-50%); border: none; border-radius: 10px; background: #ece6da; color: #3a3340; font: inherit; font-weight: 800; font-size: 14px; padding: 7px 10px; cursor: pointer; }
+  #howBody { display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; }
+  #howBody p { margin: 0; }
+  #howBody b { color: #c25a00; }
+  .howLead { font-weight: 800; font-size: 16px; text-align: center; }
+  .howPts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .howPts li { display: flex; gap: 8px; align-items: flex-start; background: #f8f5ee; border-radius: 12px; padding: 7px 10px; }
+  .howPts li .ic { flex: 0 0 24px; text-align: center; font-size: 18px; line-height: 1.35; }
+  .howPts li .tx { flex: 1; min-width: 0; }
+  .howDemo { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #2a3142; border-radius: 16px; padding: 10px; color: #eef1f8; }
+  .howDemo canvas { display: block; border-radius: 8px; max-width: 100%; }
+  .howDemo .cap { font-size: 13.5px; font-weight: 700; text-align: center; min-height: 1.5em; line-height: 1.45; }
+  .howDemo .again { border: none; border-radius: 10px; background: #3a4359; color: #eef1f8; font: inherit; font-weight: 800; font-size: 13px; padding: 6px 14px; cursor: pointer; }
+  .howTbl { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 14px; }
+  .howTbl th { text-align: left; font-size: 12px; color: #8a7a3a; padding: 0 8px; }
+  .howTbl td { background: #f8f5ee; padding: 7px 8px; vertical-align: top; }
+  .howTbl td:first-child { border-radius: 10px 0 0 10px; font-weight: 800; white-space: nowrap; }
+  .howTbl td:last-child { border-radius: 0 10px 10px 0; }
+  .howItems { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .howItem { display: flex; gap: 8px; align-items: center; background: #f8f5ee; border-radius: 12px; padding: 8px; min-width: 0; }
+  .howItem img, .howItem .noimg { flex: 0 0 44px; width: 44px; height: 44px; object-fit: contain; display: grid; place-items: center; font-size: 22px; }
+  .howItem .tx { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; line-height: 1.4; }
+  .howItem .nm { font-weight: 900; font-size: 14px; }
+  .howItem .sec { color: #c25a00; font-weight: 800; }
+  .howStages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .howStage { background: #f8f5ee; border-radius: 12px; padding: 6px; text-align: center; font-size: 12px; font-weight: 800; min-width: 0; }
+  .howStage canvas { display: block; margin: 0 auto 4px; border-radius: 6px; max-width: 100%; }
+  .howKeys { display: inline-block; min-width: 1.4em; padding: 0 6px; border-radius: 6px; background: #fff; border: 1.5px solid #c9c0ad; box-shadow: 0 2px 0 #c9c0ad; font-weight: 800; font-size: 13px; text-align: center; }
+  .howH { margin: 6px 0 0; font-size: 15px; color: #8a7a3a; }
+  .howGauge { align-self: center; width: min(100%, 300px); height: 26px; border-radius: 8px; display: grid; place-items: center;
+    background: repeating-linear-gradient(135deg, #3a4359 0 8px, #444e66 8px 16px); color: #fff; font-weight: 800; letter-spacing: .08em; }
+  .howNav { display: flex; gap: 8px; margin-top: 16px; }
+  .howNavBtn { flex: 1; min-width: 0; border: 2px solid #ece6da; border-radius: 12px; background: #fff; color: #3a3340; font: inherit; font-weight: 800; font-size: 13px; padding: 8px 6px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .howNavBtn:disabled { visibility: hidden; }
+  @media (max-width: 380px) {
+    .howGrid, .howItems { grid-template-columns: 1fr; }
+    .howStages { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 720px) and (min-height: 560px) { /* 広い画面:一覧を3列にする */
+    #howto .inner { max-width: 680px; }
+    .howGrid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  /* v0.13 チームの絵(左右に2チーム)と、準備中のカード */
+  .modeIcon .dots.team { grid-template-columns: auto auto auto; gap: 3px; }
+  .modeIcon .dots.team i { width: 16px; height: 16px; background-image: radial-gradient(circle at 36% 42%, #1b1f2a 0 1.1px, #fff 1.6px 2.8px, transparent 3.2px), radial-gradient(circle at 64% 42%, #1b1f2a 0 1.1px, #fff 1.6px 2.8px, transparent 3.2px); }
+  .modeIcon .dots.team .tm { display: grid; gap: 3px; padding: 3px; border-radius: 8px; }
+  .modeIcon .dots.story { font-size: 26px; }

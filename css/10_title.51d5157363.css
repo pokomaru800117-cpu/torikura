@@ -1,0 +1,110 @@
+/* tric crac css/10_title.css — タイトル画面・音響切替ボタン(v0.35 の <style> 246〜354 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* タイトル・キャラ選択 */
+  .screen { position: fixed; inset: 0; background: #1b1f2a; display: none; overflow-y: auto; touch-action: pan-y; z-index: 5; }
+  .screen .inner { max-width: 520px; margin: 0 auto; padding: 18px 14px 32px; box-sizing: border-box; }
+  #title .inner { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+    position: relative; padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  /* v0.9 タイトル「tric crac」。ロゴ画像の白い背景に合わせてタイトル画面だけ明るくする(v0.28 から画像は外部ファイル参照) */
+  #title { background: #fefefe; color: #3a3340; }
+  .titleHero { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .titleMenu { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .logoBox { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: inherit; }
+  .logoImg { width: min(100%, 520px); height: auto; display: block; }
+  .logoFallback { display: none; }
+  .logoBox.noLogo .logoImg { display: none; }
+  .logoBox.noLogo .logoFallback { display: block; }
+  .yomi { font-size: 14px; font-weight: 700; letter-spacing: .2em; color: #8a7a3a; }
+  #title .unofficial { opacity: .6; }
+  #title .bigBtn.sub { background: #ece6da; color: #3a3340; }
+  /* v0.35 タイトル画面 音響クイック切替(既存ベージュ系デザインに調和・色と文字の両方でON/OFF判別) */
+  .titleAudio { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 340px); margin-top: 2px; }
+  .tAudioBtn {
+    flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 10px; min-height: 42px; border-radius: 12px; border: 1.5px solid #bfb7a8;
+    background: #eeeae1; color: #554e45; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: .02em;
+    cursor: pointer; white-space: nowrap; box-sizing: border-box;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .08s ease;
+  }
+  .tAudioBtn:active { transform: translateY(1px); }
+  .tAudioBtn:focus-visible { outline: 2px solid #c98a18; outline-offset: 2px; }
+  .tAudioBtn .taLbl { font-size: 12px; letter-spacing: .04em; }
+  .tAudioBtn .taVal {
+    font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+    background: #dcd6c8; color: #453f37; line-height: 1.25;
+  }
+  .tAudioBtn.is-on {
+    background: #f7eed6; border-color: #d6b65c; color: #4a3a14;
+    box-shadow: 0 2px 0 rgba(163, 126, 36, .18);
+  }
+  .tAudioBtn.is-on .taVal { background: #f2cf66; color: #4a2a00; }
+  .tAudioBtn.is-off { background: #eeeae1; border-color: #bfb7a8; color: #554e45; }
+  .tAudioBtn.is-off .taVal { background: #dcd6c8; color: #453f37; }
+  @media (max-width: 359px) {
+    #title .inner { gap: 10px; }
+    .titleHero { gap: 6px; }
+    .titleMenu { gap: 9px; }
+    #title .bigBtn { min-width: min(210px, 100%); padding: 12px 16px; font-size: 16px; }
+    .titleAudio { gap: 6px; width: 100%; }
+    .tAudioBtn { padding: 7px 6px; gap: 4px; font-size: 12px; min-height: 40px; border-radius: 10px; }
+    .tAudioBtn .taLbl { font-size: 11px; }
+    .tAudioBtn .taVal { font-size: 10px; padding: 2px 5px; }
+  }
+  /* v0.35 スマホ横画面タイトル: 左にタイトルロゴ・右にメニュー・右上に音響ボタン(通常サイズはスクロール不要、極小画面は自動スクロール) */
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    #title .inner {
+      max-width: 840px; width: 100%; min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(200px, 0.85fr);
+      grid-template-rows: auto 1fr auto;
+      column-gap: clamp(14px, 3vw, 28px);
+      row-gap: 6px;
+      align-items: center;
+      justify-items: center;
+      padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    #title .titleAudio {
+      grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start;
+      width: auto; margin-top: 0; gap: 8px;
+    }
+    #title .tAudioBtn {
+      flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 6px 11px; border-radius: 11px; gap: 5px;
+    }
+    #title .tAudioBtn .taLbl { font-size: 12px; }
+    #title .tAudioBtn .taVal { font-size: 11px; padding: 2px 6px; }
+    #title .titleHero {
+      grid-column: 1; grid-row: 2; align-self: center; justify-self: center; gap: 6px;
+    }
+    #title .logoImg { width: auto; max-width: 100%; max-height: min(42vh, 165px); }
+    #title .yomi { font-size: 12px; }
+    #title .unofficial { font-size: 11px; }
+    #title .titleMenu {
+      grid-column: 2; grid-row: 2; align-self: center; justify-self: center;
+      gap: 8px; max-width: 260px;
+    }
+    #title .bigBtn {
+      min-width: 0; width: 100%; padding: 10px 16px; font-size: 16px; border-radius: 12px;
+    }
+    #title .titleFoot {
+      grid-column: 1 / -1; grid-row: 3; position: static; bottom: auto; left: auto; right: auto;
+      padding-top: 2px; font-size: 12px;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 340px) and (min-width: 480px) {
+    #title .inner { row-gap: 4px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+    #title .logoImg { max-height: min(38vh, 118px); }
+    #title .titleMenu { gap: 7px; }
+    #title .bigBtn { padding: 8px 14px; font-size: 15px; }
+    #title .titleAudio { gap: 6px; }
+    #title .tAudioBtn { min-height: 44px; min-width: 44px; padding: 6px 9px; }
+    #title .tAudioBtn .taLbl { font-size: 11px; }
+    #title .tAudioBtn .taVal { font-size: 10px; padding: 2px 5px; }
+    #title #tNews, #title #tCredit { padding: 3px 4px; }
+  }
+  .logo { font-size: clamp(36px, 12vw, 64px); font-weight: 900; letter-spacing: .04em; line-height: 1.15;
+    background: linear-gradient(90deg, #FD3980, #C2A9E5, #22CAFB, #00D8B8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .splats { display: flex; gap: 10px; justify-content: center; }
+  .splats i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+  .unofficial { font-size: 12px; opacity: .65; }
+  .bigBtn { border: none; border-radius: 14px; padding: 14px 20px; font-size: 18px; font-weight: 800; cursor: pointer; min-width: 220px; }
+  .bigBtn.main { background: radial-gradient(circle at 35% 30%, #ffe27a, #ffb21e 60%, #e48a00); color: #4a2a00; box-shadow: 0 4px 0 #a35f00; }
+  .bigBtn.sub { background: #3a4359; color: #eef1f8; }
