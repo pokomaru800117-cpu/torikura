@@ -1,0 +1,83 @@
+/* tric crac css/80_misc.css — #lab・DEBUG・更新履歴・クレジット(v0.35 の <style> 1251〜1327 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* v0.10 性能検証画面(URLの末尾に #lab を付けたときだけ表示。通常の画面からは開けない) */
+  #lab { position: fixed; inset: 0; z-index: 50; background: #151922; color: #e8ecf5; overflow: auto; display: none; font-size: 13px; }
+  #lab.on { display: block; }
+  #lab .wrap { padding: 12px 14px 40px; max-width: 1600px; }
+  #lab h2 { margin: 0 0 4px; font-size: 18px; }
+  #lab .note { color: #9aa4b8; margin: 2px 0 10px; line-height: 1.5; }
+  #lab .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  #lab label { white-space: nowrap; }
+  #lab input[type=number] { width: 72px; }
+  #lab input, #lab select, #lab textarea { background: #232937; color: #e8ecf5; border: 1px solid #3a4359; border-radius: 6px; padding: 4px 6px; font: inherit; }
+  #lab textarea { width: 100%; height: 160px; box-sizing: border-box; font-family: Consolas, monospace; font-size: 12px; }
+  #lab button { background: #3a4359; color: #eef1f8; border: none; border-radius: 8px; padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; }
+  #lab button.go { background: #3b82f6; } #lab button.stop { background: #b43c4c; }
+  #lab button:disabled { opacity: .45; cursor: default; }
+  #lab .prog { height: 10px; background: #2a3142; border-radius: 5px; overflow: hidden; flex: 1; min-width: 160px; }
+  #lab .prog i { display: block; height: 100%; width: 0; background: #3b82f6; }
+  #lab table { border-collapse: collapse; margin-top: 8px; white-space: nowrap; }
+  #lab th, #lab td { border: 1px solid #2f3747; padding: 3px 6px; text-align: right; }
+  #lab th { background: #232937; position: sticky; top: 0; }
+  #lab td.l { text-align: left; }
+  /* v0.11 人間試遊用のデバッグ対戦。タイトル右下の小さなボタンから開く(v0.25 追加修正:URLの末尾に #debug を付けたときだけ出す) */
+  /* v0.25 追加修正:タイトル下部の版の番号と「更新履歴」、更新履歴の画面(あそびかたと同じ明るい画面) */
+  .titleFoot { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; color: #8a8378; pointer-events: none; }
+  .titleFoot > * { pointer-events: auto; }
+  .titleFoot .sep { opacity: .5; }
+  #tNews, #tCredit { border: none; background: none; color: #8a7a3a; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; cursor: pointer; }
+  #news, #credit { background: #fefefe; color: #3a3340; }
+  #news .inner, #credit .inner { max-width: 560px; padding: 16px 14px 32px; }
+  #news h2, #credit h2 { font-size: 20px; margin: 0 0 14px; letter-spacing: .1em; color: #8a7a3a; text-align: center; }
+  .newsList { display: flex; flex-direction: column; gap: 12px; }
+  .newsItem { border: 2px solid #ece6da; border-radius: 16px; background: #fff; padding: 12px 14px; }
+  .newsItem .hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; }
+  .newsItem .vr { font-size: 18px; font-weight: 900; }
+  .newsItem .dt { font-size: 13px; font-weight: 700; color: #7a7080; }
+  .newsItem ul { margin: 0; padding-left: 1.3em; font-size: 14.5px; line-height: 1.6; }
+  .newsItem li + li { margin-top: 2px; }
+  /* v0.25 追加修正:クレジット(二次創作ガイドライン対応) */
+  .creditBox { border: 2px solid #ece6da; border-radius: 16px; background: #fff; padding: 14px 16px; font-size: 14.5px; line-height: 1.7; }
+  .creditBox p { margin: 0 0 10px; }
+  .creditBox h3 { font-size: 15px; margin: 14px 0 4px; color: #8a7a3a; }
+  .creditBox h3:first-child { margin-top: 0; }
+  .creditBox dl { margin: 0; }
+  .creditBox dt { font-weight: 800; white-space: nowrap; }
+  .creditBox dd { margin: 0 0 6px; min-width: 0; overflow-wrap: anywhere; }
+  .creditBox a { color: #2f6fb0; overflow-wrap: anywhere; }
+  /* v0.36 追加改修(Ver.0.2.1):文が長くなったので、見出しと「もどる」を上に貼りつける(スクロールしても押せる)。
+     URL は省略せずに表示し、幅が足りなければ途中で折り返す(見切れない) */
+  .creditHead { position: sticky; top: 0; z-index: 2; background: #fefefe; padding: 6px 0; margin: -6px 0 8px; }
+  .creditBox h3 + p { margin-top: 0; }
+  .creditBox .creditUrl { word-break: break-all; text-underline-offset: 2px; }
+  #tDebug { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); border: 1px solid #c9c2b4; background: transparent; color: #8a8378;
+    border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+  #debug .inner { max-width: 560px; }
+  #debug h2 { font-size: 18px; margin: 4px 0 2px; text-align: center; }
+  #debug h3 { font-size: 14px; margin: 18px 0 8px; color: #9fb8e8; border-bottom: 1px solid #333c52; padding-bottom: 4px; }
+  #debug .note { margin-top: 2px; }
+  #settings select.optSel { background: #2a3142; color: #eef1f8; border: 1px solid #46506a; border-radius: 8px; padding: 7px 6px; font-size: 14px; }
+  .penGrid { display: grid; grid-template-columns: auto 1fr 1fr 1.4fr; gap: 6px; align-items: center; font-size: 12px; }
+  .penGrid .hd { opacity: .7; font-size: 11px; }
+  .penGrid select { width: 100%; }
+  @media (max-width: 420px) { .penGrid { grid-template-columns: 1fr 1fr; } .penGrid .hd { display: none; } .penGrid .cause { grid-column: 1 / -1; font-weight: 800; margin-top: 4px; } .penGrid .place { grid-column: 1 / -1; } }
+  #debug select { background: #2a3142; color: #eef1f8; border: 1px solid #46506a; border-radius: 8px; padding: 7px 6px; font-size: 14px; min-width: 0; }
+  .dbgP { background: #232937; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .dbgP .who { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .dbgP .sels { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dbgP .sels label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; opacity: .9; }
+  .dbgP .sels label.lv { flex: 0 1 100px; }
+  .dbgChk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 8px; }
+  .dbgBtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dbgBtns button { flex: 1 1 140px; border: none; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; background: #3a4359; color: #eef1f8; cursor: pointer; }
+  #dbgStatus { font-size: 12px; opacity: .75; margin-top: 8px; line-height: 1.5; }
+  #debug .bigBtn { min-width: 0; }
+  /* デバッグ対戦の詳細戦績(結果画面の下に出す表。狭い画面では横にずらして見る) */
+  #bnDetail { max-width: 100%; box-sizing: border-box; } /* 中身(デバッグの表)が広くても結果画面からはみ出さない */
+  .dbgTbl { max-width: 100%; overflow-x: auto; margin-top: 8px; touch-action: pan-x pan-y; }
+  .dbgTbl table { border-collapse: collapse; font-size: 12px; font-weight: 600; margin: 0 auto; text-shadow: none; }
+  .dbgTbl th, .dbgTbl td { border: 1px solid #3a4359; padding: 3px 6px; white-space: nowrap; text-align: right; background: rgba(21,25,34,.92); }
+  .dbgTbl th { text-align: left; color: #c8d2e8; } .dbgTbl thead th { text-align: center; }
+  .dbgTbl td.na { color: #7f8aa3; font-weight: 400; }
+  #lab tr.base td { color: #9aa4b8; }
+  #lab .hi { color: #7ee2a8; } #lab .lo { color: #ff8a9a; }
