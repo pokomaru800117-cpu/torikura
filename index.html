@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>tric crac（とりっくくらっく）（音声生成：elevenlabs.io）</title>
+<title>tric crac（とりっくくらっく）</title>
 <!-- v0.25 追加修正:SNS(LINE・X・Discord など)で URL を共有したときのプレビュー。画像だけは公開先に ogp.png を置く(ゲーム本体はこの HTML だけで動く) -->
 <meta name="robots" content="noindex, nofollow"><!-- v0.25 追加修正:検索エンジンに載せない(SNS の共有プレビューには影響しない) -->
 <meta name="description" content="花火で陣取り！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
@@ -71,22 +71,22 @@
   });
 })();
 </script>
-<link rel="stylesheet" href="css/00_base_battle.4234fc1e86.css">
-<link rel="stylesheet" href="css/10_title.51d5157363.css">
+<link rel="stylesheet" href="css/00_base_battle.f4b17e3b27.css">
+<link rel="stylesheet" href="css/10_title.e4c17eceb6.css">
 <link rel="stylesheet" href="css/20_menu_common.9026ad7bcd.css">
 <link rel="stylesheet" href="css/30_mode.9e90145f46.css">
 <link rel="stylesheet" href="css/40_howto.84ae5d8aec.css">
 <link rel="stylesheet" href="css/50_select.ba905253ec.css">
 <link rel="stylesheet" href="css/60_setup.0db5da41f7.css">
 <link rel="stylesheet" href="css/70_settings_stage.0588a7725f.css">
-<link rel="stylesheet" href="css/80_misc.a8e6a541dd.css">
+<link rel="stylesheet" href="css/80_misc.7fa98b493e.css">
 </head>
 <body>
 <div id="bootMsg" role="status" aria-live="polite"><span class="bmNormal">よみこみ中…</span><span class="bmSlow">読み込みに時間がかかっています</span><span class="bmFail">読み込みに失敗しました。ページを再読み込みしてください。</span></div>
 <div id="app">
   <div id="hud">
     <div id="hudMain">
-      <div id="gauge"><div id="gBars"></div><span id="gBt">0%</span><span id="gPt">0%</span><div id="gShutter" aria-hidden="true"></div><span id="gQ">? VS ?</span></div>
+      <div id="gauge"><div id="gBars"></div><span id="gBt">0%</span><span id="gPt">0%</span><div id="gShutter" aria-hidden="true"></div><span id="gQ"></span><span id="gHurry" aria-hidden="true"><img src="assets/ui/fx_hurry_up.webp" alt=""><b>HURRY UP!</b></span></div>
       <button class="hbtn" id="btnReset" title="リセット">↻</button>
       <button class="hbtn" id="btnSet" title="設定">⚙</button>
     </div>
@@ -116,12 +116,11 @@
     <button class="bigBtn sub" id="tHow">📖 あそびかた</button>
     <button class="bigBtn sub" id="tSet">⚙ オプション</button>
   </div>
-  <div class="titleAudio" id="tAudioBar" role="group" aria-label="サウンド設定">
-    <button type="button" class="tAudioBtn" id="tBgm" data-audio="bgm"><span class="taLbl">BGM</span><span class="taVal">ON</span></button>
-    <button type="button" class="tAudioBtn" id="tSe" data-audio="sound"><span class="taLbl">SE</span><span class="taVal">ON</span></button>
-    <button type="button" class="tAudioBtn" id="tVoice" data-audio="voice"><span class="taLbl">VOICE</span><span class="taVal">ON</span></button>
+  <!-- v0.38 音の切り替えは SOUND ON/OFF の1つ(オプションの一括ミュートと同じ値)。フッターから更新履歴・クレジット・本作品についてへ -->
+  <div class="titleAudio" id="tAudioBar" role="group" aria-label="サウンド">
+    <button type="button" class="tAudioBtn tSoundBtn" id="tSound"><span class="taIcon" aria-hidden="true">🔊</span><span class="taLbl">SOUND</span><span class="taVal">ON</span></button>
   </div>
-  <div class="titleFoot"><span id="tVer"></span><button id="tNews">更新履歴</button><span class="sep">|</span><button id="tCredit">クレジット</button></div>
+  <div class="titleFoot"><span id="tVer"></span><span class="sep">|</span><button id="tNews">更新履歴</button><span class="sep">|</span><button id="tCredit">クレジット</button><span class="sep">|</span><button id="tAbout">本作品について</button></div>
 </div><button id="tDebug" title="人間試遊用のデバッグ対戦(開発用)">DEBUG</button></div>
 <!-- v0.11 人間試遊用のデバッグ対戦の設定画面(開発用) -->
 <div class="screen" id="debug"><div class="inner">
@@ -159,43 +158,64 @@
   <div class="newsList" id="newsList"></div>
   <button class="bigBtn sub howBack" id="newsBack">もどる</button>
 </div></div>
-<!-- v0.25 追加修正:クレジット(タイトル下部の「クレジット」から)。二次創作ガイドライン対応の表記と素材の表示
-     v0.36 追加改修(公開版 Ver.0.2.1):文面を開発者の指定どおりに改め、上にも「もどる」を置いた(長くなったため。スクロールしても上に残る)。
-     外部リンクは URL を省略せずに表示し、表示と href を同じにする(別タブで開く) -->
-<div class="screen" id="credit"><div class="inner">
-  <div class="howHead creditHead"><button class="howBackBtn" id="creditBackTop" aria-label="タイトルへもどる">‹ もどる</button><h2>クレジット</h2></div>
-  <div class="creditBox">
-    <h3>この作品について</h3>
-    <p>本作品は、株式会社アップランドの二次創作ガイドラインに基づき、個人が非営利目的で制作した非公式ファンゲームです。</p>
-    <p>株式会社アップランドによる公式・公認・監修作品ではありません。</p>
-    <h3>株式会社アップランド 二次創作ガイドライン</h3>
-    <p><a class="creditUrl" href="https://appland.co.jp/guideline/" target="_blank" rel="noopener noreferrer">https://appland.co.jp/guideline/</a></p>
-    <h3>免責事項</h3>
-    <p>本作品は個人が非営利目的で制作・公開しているものであり、動作および継続的な提供を保証するものではありません。</p>
-    <p>本作品の利用によって生じた損害やトラブルについて、法令上認められる範囲において、制作者は責任を負いません。</p>
-    <h3>お問い合わせ</h3>
-    <p>本作品に関するお問い合わせ、不具合報告、ご意見・ご感想は、制作者のXアカウントまでお願いいたします。</p>
-    <p>ポコまる（@pokomaruDotLove）<br><a class="creditUrl" href="https://x.com/pokomaruDotLove" target="_blank" rel="noopener noreferrer">https://x.com/pokomaruDotLove</a></p>
-    <p>個人制作のため、すべてのお問い合わせへの返信や対応を保証するものではありません。</p>
-    <p>株式会社アップランドおよび所属タレントへの本作品に関するお問い合わせはご遠慮ください。</p>
-    <h3>無断転載・再配布について</h3>
-    <p>本作品のゲームデータ、プログラムおよび本作品のために制作された素材の無断転載・再配布を禁止します。</p>
-    <p>本作品の公開URLの共有、プレイ画面のスクリーンショットや動画の投稿、ご意見・ご感想の公開は歓迎します。</p>
-    <p>スクリーンショットや動画の投稿に際しては、二次創作ガイドラインおよび使用素材の利用条件に従ってください。</p>
-    <p>原作キャラクターおよび第三者の素材に関する権利は、それぞれの権利者に帰属します。</p>
-    <h3>素材</h3>
-    <dl>
-      <dt>音声生成</dt><dd>音声生成：ElevenLabs（<a class="creditUrl" href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">elevenlabs.io</a>）。無料プランで生成したボイスを非商用で使用しています。</dd>
-      <dt>BGM・ジングル</dt><dd>Festival Showdown / Victory Riff / ドッカーン！ヘイ！ / fireworks finale / Pixel Showdown ほか画面BGM・ジングル(Sunoを使用して生成)</dd>
-    </dl>
-    <p>比較用フォント（SIL Open Font License 1.1）：
-      <a class="creditUrl" href="assets/fonts/BIZ_UDGothic-OFL.txt">BIZ UDGothic</a> ／
-      <a class="creditUrl" href="assets/fonts/M_PLUS_1_Code-OFL.txt">M PLUS 1 Code</a></p>
-    <h3>Special Thanks</h3>
-    <p>テストプレイや相談にのってくれた親友の皆さま</p>
-    <p>ご協力ありがとうございます！</p>
+<!-- v0.25 追加修正:クレジット(タイトル下部の「クレジット」から)
+     v0.38:「本作品について」を別の画面(#about)に分け、クレジットは制作関係者・音楽・音声・素材提供・Special Thanks の色分けカードにした。
+     スマホ縦は1列、PC・スマホ横は2列(カードの途中で列を分けない)。もどるは下だけ -->
+<div class="screen paperScreen" id="credit"><div class="paperDeco" aria-hidden="true"><div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="pd n1">♪</span><span class="pd s1">★</span><span class="pd n2">♫</span><span class="pd s2">✦</span><span class="pd n3">♪</span><span class="pd s3">★</span></div><div class="inner paperInner">
+  <h2 class="ribbonTitle"><span>クレジット<span class="rEn"> / CREDITS</span></span></h2>
+  <div class="paperFrame creditGrid">
+    <section class="cCard cPink"><h3><span class="cIc" aria-hidden="true">🎨</span>制作関係者</h3>
+      <p>企画・開発・イラスト等：<br>ポコまる（@pokomaruDotLove）ほか</p></section>
+    <section class="cCard cOrange"><h3><span class="cIc" aria-hidden="true">🎵</span>音楽・ジングル</h3>
+      <p>Festival Showdown / Victory Riff / ドッカーン！ヘイ！ / fireworks finale / Pixel Showdown ほか画面BGM・ジングル(Sunoを使用して生成)</p></section>
+    <section class="cCard cBlue"><h3><span class="cIc" aria-hidden="true">🎤</span>音声</h3>
+      <p class="cLead">アナウンスボイス：Voiceover Pack #1</p>
+      <dl>
+        <dt>制作</dt><dd>Kenney（<a class="creditUrl" href="https://kenney.nl/" target="_blank" rel="noopener noreferrer">https://kenney.nl/</a>）</dd>
+        <dt>Male Voice</dt><dd>Jeffrey M. Smith</dd>
+        <dt>Female Voice</dt><dd>Giselle</dd>
+        <dt>License</dt><dd>CC0（<a class="creditUrl" href="assets/voice/kenney/License.txt">License.txt</a> ／ <a class="creditUrl" href="assets/voice/kenney/Credits.txt">Credits.txt</a>）</dd>
+      </dl></section>
+    <section class="cCard cGreen"><h3><span class="cIc" aria-hidden="true">📦</span>素材提供</h3>
+      <p>比較用フォント（SIL Open Font License 1.1）：
+        <a class="creditUrl" href="assets/fonts/BIZ_UDGothic-OFL.txt">BIZ UDGothic</a> ／
+        <a class="creditUrl" href="assets/fonts/M_PLUS_1_Code-OFL.txt">M PLUS 1 Code</a></p></section>
+    <section class="cCard cYellow cWide"><h3><span class="cIc" aria-hidden="true">💗</span>Special Thanks</h3>
+      <p>テストプレイや相談にのってくれた親友の皆さま</p>
+      <p>ご協力ありがとうございます！</p></section>
   </div>
-  <button class="bigBtn sub howBack" id="creditBack">もどる</button>
+  <button class="paperBack" id="creditBack">← もどる</button>
+</div></div>
+<!-- v0.38 本作品について(タイトル下部の「本作品について」から)。文面は v0.36(Ver.0.2.1)のクレジットの文をそのまま使う。
+     左の列:この作品について・ガイドライン・免責事項・利用上の注意、右の列:権利表記・お問い合わせ(スマホ縦は1列に続けて並ぶ) -->
+<div class="screen paperScreen" id="about"><div class="paperDeco" aria-hidden="true"><div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="pd n1">♪</span><span class="pd s1">★</span><span class="pd n2">♫</span><span class="pd s2">✦</span><span class="pd n3">♪</span><span class="pd s3">★</span></div><div class="inner paperInner">
+  <h2 class="ribbonTitle"><span>本作品について</span></h2>
+  <div class="paperFrame aboutGrid">
+    <div class="aboutCol">
+      <section class="aCard"><h3>この作品について</h3>
+        <p>本作品は、株式会社アップランドの二次創作ガイドラインに基づき、個人が非営利目的で制作した非公式ファンゲームです。</p>
+        <p>株式会社アップランドによる公式・公認・監修作品ではありません。</p></section>
+      <section class="aCard"><h3>株式会社アップランド 二次創作ガイドライン</h3>
+        <p><a class="creditUrl" href="https://appland.co.jp/guideline/" target="_blank" rel="noopener noreferrer">https://appland.co.jp/guideline/</a></p></section>
+      <section class="aCard"><h3>免責事項</h3>
+        <p>本作品は個人が非営利目的で制作・公開しているものであり、動作および継続的な提供を保証するものではありません。</p>
+        <p>本作品の利用によって生じた損害やトラブルについて、法令上認められる範囲において、制作者は責任を負いません。</p></section>
+      <section class="aCard"><h3>利用上の注意（無断転載・再配布について）</h3>
+        <p>本作品のゲームデータ、プログラムおよび本作品のために制作された素材の無断転載・再配布を禁止します。</p>
+        <p>本作品の公開URLの共有、プレイ画面のスクリーンショットや動画の投稿、ご意見・ご感想の公開は歓迎します。</p>
+        <p>スクリーンショットや動画の投稿に際しては、二次創作ガイドラインおよび使用素材の利用条件に従ってください。</p></section>
+    </div>
+    <div class="aboutCol">
+      <section class="aCard"><h3>権利表記</h3>
+        <p>原作キャラクターおよび第三者の素材に関する権利は、それぞれの権利者に帰属します。</p></section>
+      <section class="aCard"><h3>お問い合わせ</h3>
+        <p>本作品に関するお問い合わせ、不具合報告、ご意見・ご感想は、制作者のXアカウントまでお願いいたします。</p>
+        <p>ポコまる（@pokomaruDotLove）<br><a class="creditUrl" href="https://x.com/pokomaruDotLove" target="_blank" rel="noopener noreferrer">https://x.com/pokomaruDotLove</a></p>
+        <p>個人制作のため、すべてのお問い合わせへの返信や対応を保証するものではありません。</p>
+        <p>株式会社アップランドおよび所属タレントへの本作品に関するお問い合わせはご遠慮ください。</p></section>
+    </div>
+  </div>
+  <button class="paperBack" id="aboutBack">← もどる</button>
 </div></div>
 <!-- v0.33 キャラクター選択画面(PC / スマホ縦 / スマホ横 3レイアウト・一括選択方式) -->
 <div class="screen festScreen" id="select"><div class="festBg" aria-hidden="true"></div><div class="festInner">
@@ -346,21 +366,21 @@
 </script>
 <script id="core" src="js/core.8066fa4e0c.js" data-part="core"></script>
 <script src="js/render/board.b8b36df79f.js" data-part="render/board"></script>
-<script src="js/render/stage_assets.172f4b2b13.js" data-part="render/stage_assets"></script>
-<script src="js/render/countdown_fx.f08c9651c1.js" data-part="render/countdown_fx"></script>
+<script src="js/render/stage_assets.09fbef1c49.js" data-part="render/stage_assets"></script>
+<script src="js/render/countdown_fx.03727ec466.js" data-part="render/countdown_fx"></script>
 <script src="js/render/item_fx.80f6b7ace3.js" data-part="render/item_fx"></script>
-<script src="js/game/flow.e2efd37352.js" data-part="game/flow"></script>
-<script src="js/ui/result.dcfc7fee8e.js" data-part="ui/result"></script>
-<script src="js/ui/hud_layout.7c01a03fe3.js" data-part="ui/hud_layout"></script>
-<script src="js/ui/screens.5dea8819b7.js" data-part="ui/screens"></script>
+<script src="js/game/flow.608aa0511e.js" data-part="game/flow"></script>
+<script src="js/ui/result.a297c1ef2e.js" data-part="ui/result"></script>
+<script src="js/ui/hud_layout.220a6481d5.js" data-part="ui/hud_layout"></script>
+<script src="js/ui/screens.28734bc80d.js" data-part="ui/screens"></script>
 <script src="js/ui/match_setup.895e42218e.js" data-part="ui/match_setup"></script>
-<script src="js/ui/howto.c8fb483cc2.js" data-part="ui/howto"></script>
-<script src="js/ui/title_news.1dcb81312a.js" data-part="ui/title_news"></script>
+<script src="js/ui/howto.3afd970b97.js" data-part="ui/howto"></script>
+<script src="js/ui/title_news.145b54e8c8.js" data-part="ui/title_news"></script>
 <script src="js/input.6c39e4689d.js" data-part="input"></script>
-<script src="js/ui/settings.1673309bdb.js" data-part="ui/settings"></script>
+<script src="js/ui/settings.fa53b7d6c1.js" data-part="ui/settings"></script>
 <script src="js/audio/se.5aeee7da87.js" data-part="audio/se"></script>
-<script src="js/audio/bgm.7a3e4b7d26.js" data-part="audio/bgm"></script>
-<script src="js/audio/voice.32b7033a6f.js" data-part="audio/voice"></script>
+<script src="js/audio/bgm.1bd7db410c.js" data-part="audio/bgm"></script>
+<script src="js/audio/voice.88f2201de0.js" data-part="audio/voice"></script>
 <script src="js/loop.851f58c6ee.js" data-part="loop"></script>
 <script src="js/dev/sim.9e10de08ad.js" data-part="dev/sim"></script>
 <script src="js/dev/debug_play.2d50059d48.js" data-part="dev/debug_play"></script>
