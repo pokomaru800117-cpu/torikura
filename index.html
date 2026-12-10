@@ -71,7 +71,7 @@
   });
 })();
 </script>
-<link rel="stylesheet" href="css/00_base_battle.d75794797f.css">
+<link rel="stylesheet" href="css/00_base_battle.6cf1948054.css">
 <link rel="stylesheet" href="css/10_title.e4c17eceb6.css">
 <link rel="stylesheet" href="css/20_menu_common.9026ad7bcd.css">
 <link rel="stylesheet" href="css/30_mode.9e90145f46.css">
@@ -87,6 +87,8 @@
   <div id="hud">
     <div id="hudMain">
       <div id="gauge"><div id="gBars"></div><span id="gBt">0%</span><span id="gPt">0%</span><div id="gShutter" aria-hidden="true"></div><span id="gQ"></span><span id="gHurry" aria-hidden="true"><img src="assets/ui/fx_hurry_up.webp" alt=""><b>HURRY UP!</b></span></div>
+      <button class="hbtn" id="btnSkFill" title="技ゲージを満タンにする(DEBUG)" aria-haspopup="true" aria-expanded="false" hidden>技満</button>
+      <div id="skFillMenu" role="menu" hidden><button type="button" role="menuitem" data-v="me">あなた</button><button type="button" role="menuitem" data-v="all">全員</button><button type="button" role="menuitem" data-v="close">閉じる</button></div>
       <button class="hbtn" id="btnReset" title="リセット">↻</button>
       <button class="hbtn" id="btnSet" title="設定">⚙</button>
     </div>
@@ -97,12 +99,12 @@
     <div id="cd"></div>
     <div id="stageTag"></div>
     <canvas id="fxTop"></canvas>
-    <div id="itemBar"></div><div id="itemNote"></div>
+    <div id="itemBar"></div><div id="itemNote"></div><div id="skillCut" aria-hidden="true"></div>
     <div id="banner"><div class="bnBody"><div class="bnLeft"><div class="big" id="bnBig"></div><canvas id="bnHero" width="1" height="1" aria-hidden="true"></canvas><div id="bnWin"></div></div><div class="bnRight"><div id="bnMe"></div><div id="rGauge"></div><div class="sub" id="bnSub"></div><div id="bnDetail"></div></div></div>
       <div class="btns"><button class="main" id="bnAgain">もう一回</button><button id="bnSame" style="display:none">同じ乱数で再戦</button><button id="bnSelect">キャラ選択</button><button id="bnDbg" style="display:none">デバッグ設定へ</button><button id="bnCsv" style="display:none">CSV</button><button id="bnTitle">タイトルへ</button></div></div>
     <canvas id="fxLines"></canvas>
   </div>
-  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="fireBtn">花火</div></div>
+  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="skillBtn" class="off" title="技(V キー)"><b>技</b><span class="sg"></span></div><div id="fireBtn">花火</div></div>
 </div>
 <div class="stick" id="stickBase"></div>
 <div class="stick" id="stickKnob"></div>
@@ -366,26 +368,26 @@
                 "vs": { "cherry": "ちえりお姉ちゃん！", "lemon": "すずお姉ちゃん！？", "mushroom": "ヤマトイオリィ！！" } }
 }
 </script>
-<script id="core" src="js/core.a704698141.js" data-part="core"></script>
-<script src="js/render/board.b8b36df79f.js" data-part="render/board"></script>
+<script id="core" src="js/core.3b199aff15.js" data-part="core"></script>
+<script src="js/render/board.a26767083c.js" data-part="render/board"></script>
 <script src="js/render/stage_assets.cf3e1aad3e.js" data-part="render/stage_assets"></script>
 <script src="js/render/countdown_fx.03727ec466.js" data-part="render/countdown_fx"></script>
-<script src="js/render/item_fx.80f6b7ace3.js" data-part="render/item_fx"></script>
-<script src="js/game/flow.5be09712fe.js" data-part="game/flow"></script>
-<script src="js/ui/result.a297c1ef2e.js" data-part="ui/result"></script>
+<script src="js/render/item_fx.026fa1f13c.js" data-part="render/item_fx"></script>
+<script src="js/game/flow.5efe10653c.js" data-part="game/flow"></script>
+<script src="js/ui/result.fd69442f2c.js" data-part="ui/result"></script>
 <script src="js/ui/hud_layout.220a6481d5.js" data-part="ui/hud_layout"></script>
 <script src="js/ui/screens.66b5c75d8a.js" data-part="ui/screens"></script>
 <script src="js/ui/match_setup.478e68c0a6.js" data-part="ui/match_setup"></script>
 <script src="js/ui/howto.3afd970b97.js" data-part="ui/howto"></script>
-<script src="js/ui/title_news.f10add7c29.js" data-part="ui/title_news"></script>
-<script src="js/input.6c39e4689d.js" data-part="input"></script>
+<script src="js/ui/title_news.9a26e360d6.js" data-part="ui/title_news"></script>
+<script src="js/input.b83c3d160d.js" data-part="input"></script>
 <script src="js/ui/settings.eb23021c9a.js" data-part="ui/settings"></script>
-<script src="js/audio/se.f358c35462.js" data-part="audio/se"></script>
+<script src="js/audio/se.a987822dac.js" data-part="audio/se"></script>
 <script src="js/audio/bgm.3cc79de689.js" data-part="audio/bgm"></script>
 <script src="js/audio/voice.dabbb65fc8.js" data-part="audio/voice"></script>
 <script src="js/loop.851f58c6ee.js" data-part="loop"></script>
 <script src="js/dev/sim.9e10de08ad.js" data-part="dev/sim"></script>
-<script src="js/dev/debug_play.7f4498c6c2.js" data-part="dev/debug_play"></script>
+<script src="js/dev/debug_play.a331797d17.js" data-part="dev/debug_play"></script>
 <script src="js/dev/lab.b7221772b2.js" data-part="dev/lab"></script>
 <script src="js/main.d6f515d928.js" data-part="main"></script>
 </body>
