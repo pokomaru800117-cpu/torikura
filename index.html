@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>tric crac（とりっくくらっく）</title>
+<title>tric crac（とりっくくらっく）（音声生成：elevenlabs.io）</title>
 <!-- v0.25 追加修正:SNS(LINE・X・Discord など)で URL を共有したときのプレビュー。画像だけは公開先に ogp.png を置く(ゲーム本体はこの HTML だけで動く) -->
 <meta name="robots" content="noindex, nofollow"><!-- v0.25 追加修正:検索エンジンに載せない(SNS の共有プレビューには影響しない) -->
 <meta name="description" content="花火で陣取り！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
@@ -78,7 +78,7 @@
 <link rel="stylesheet" href="css/40_howto.84ae5d8aec.css">
 <link rel="stylesheet" href="css/50_select.ba905253ec.css">
 <link rel="stylesheet" href="css/60_setup.0db5da41f7.css">
-<link rel="stylesheet" href="css/70_settings_stage.67a0401982.css">
+<link rel="stylesheet" href="css/70_settings_stage.0588a7725f.css">
 <link rel="stylesheet" href="css/80_misc.a8e6a541dd.css">
 </head>
 <body>
@@ -185,8 +185,12 @@
     <p>原作キャラクターおよび第三者の素材に関する権利は、それぞれの権利者に帰属します。</p>
     <h3>素材</h3>
     <dl>
+      <dt>音声生成</dt><dd>音声生成：ElevenLabs（<a class="creditUrl" href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">elevenlabs.io</a>）。無料プランで生成したボイスを非商用で使用しています。</dd>
       <dt>BGM・ジングル</dt><dd>Festival Showdown / Victory Riff / ドッカーン！ヘイ！ / fireworks finale / Pixel Showdown ほか画面BGM・ジングル(Sunoを使用して生成)</dd>
     </dl>
+    <p>比較用フォント（SIL Open Font License 1.1）：
+      <a class="creditUrl" href="assets/fonts/BIZ_UDGothic-OFL.txt">BIZ UDGothic</a> ／
+      <a class="creditUrl" href="assets/fonts/M_PLUS_1_Code-OFL.txt">M PLUS 1 Code</a></p>
     <h3>Special Thanks</h3>
     <p>テストプレイや相談にのってくれた親友の皆さま</p>
     <p>ご協力ありがとうございます！</p>
@@ -342,25 +346,25 @@
 </script>
 <script id="core" src="js/core.8066fa4e0c.js" data-part="core"></script>
 <script src="js/render/board.b8b36df79f.js" data-part="render/board"></script>
-<script src="js/render/stage_assets.5a8d53d4d0.js" data-part="render/stage_assets"></script>
+<script src="js/render/stage_assets.172f4b2b13.js" data-part="render/stage_assets"></script>
 <script src="js/render/countdown_fx.f08c9651c1.js" data-part="render/countdown_fx"></script>
-<script src="js/render/item_fx.592e381cc2.js" data-part="render/item_fx"></script>
-<script src="js/game/flow.4d5f645a53.js" data-part="game/flow"></script>
-<script src="js/ui/result.5b8de697c1.js" data-part="ui/result"></script>
-<script src="js/ui/hud_layout.b00738853f.js" data-part="ui/hud_layout"></script>
-<script src="js/ui/screens.0fb9f3fd49.js" data-part="ui/screens"></script>
+<script src="js/render/item_fx.80f6b7ace3.js" data-part="render/item_fx"></script>
+<script src="js/game/flow.e2efd37352.js" data-part="game/flow"></script>
+<script src="js/ui/result.dcfc7fee8e.js" data-part="ui/result"></script>
+<script src="js/ui/hud_layout.7c01a03fe3.js" data-part="ui/hud_layout"></script>
+<script src="js/ui/screens.5dea8819b7.js" data-part="ui/screens"></script>
 <script src="js/ui/match_setup.895e42218e.js" data-part="ui/match_setup"></script>
-<script src="js/ui/howto.d4e0d2c99a.js" data-part="ui/howto"></script>
-<script src="js/ui/title_news.d9bfe51795.js" data-part="ui/title_news"></script>
+<script src="js/ui/howto.c8fb483cc2.js" data-part="ui/howto"></script>
+<script src="js/ui/title_news.1dcb81312a.js" data-part="ui/title_news"></script>
 <script src="js/input.6c39e4689d.js" data-part="input"></script>
-<script src="js/ui/settings.04dce43de5.js" data-part="ui/settings"></script>
-<script src="js/audio/se.3daf05dd82.js" data-part="audio/se"></script>
-<script src="js/audio/bgm.6679f8dc63.js" data-part="audio/bgm"></script>
-<script src="js/audio/voice.cced9cc184.js" data-part="audio/voice"></script>
+<script src="js/ui/settings.1673309bdb.js" data-part="ui/settings"></script>
+<script src="js/audio/se.5aeee7da87.js" data-part="audio/se"></script>
+<script src="js/audio/bgm.7a3e4b7d26.js" data-part="audio/bgm"></script>
+<script src="js/audio/voice.32b7033a6f.js" data-part="audio/voice"></script>
 <script src="js/loop.851f58c6ee.js" data-part="loop"></script>
 <script src="js/dev/sim.9e10de08ad.js" data-part="dev/sim"></script>
 <script src="js/dev/debug_play.2d50059d48.js" data-part="dev/debug_play"></script>
-<script src="js/dev/lab.a6f0017f7c.js" data-part="dev/lab"></script>
+<script src="js/dev/lab.b7221772b2.js" data-part="dev/lab"></script>
 <script src="js/main.d6f515d928.js" data-part="main"></script>
 </body>
 </html>
