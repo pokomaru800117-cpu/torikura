@@ -1,0 +1,153 @@
+/* tric crac css/80_misc.css — #lab・DEBUG・更新履歴・クレジット(v0.35 の <style> 1251〜1327 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* v0.10 性能検証画面(URLの末尾に #lab を付けたときだけ表示。通常の画面からは開けない) */
+  #lab { position: fixed; inset: 0; z-index: 50; background: #151922; color: #e8ecf5; overflow: auto; display: none; font-size: 13px; }
+  #lab.on { display: block; }
+  #lab .wrap { padding: 12px 14px 40px; max-width: 1600px; }
+  #lab h2 { margin: 0 0 4px; font-size: 18px; }
+  #lab .note { color: #9aa4b8; margin: 2px 0 10px; line-height: 1.5; }
+  #lab .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  #lab label { white-space: nowrap; }
+  #lab input[type=number] { width: 72px; }
+  #lab input, #lab select, #lab textarea { background: #232937; color: #e8ecf5; border: 1px solid #3a4359; border-radius: 6px; padding: 4px 6px; font: inherit; }
+  #lab textarea { width: 100%; height: 160px; box-sizing: border-box; font-family: Consolas, monospace; font-size: 12px; }
+  #lab button { background: #3a4359; color: #eef1f8; border: none; border-radius: 8px; padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; }
+  #lab button.go { background: #3b82f6; } #lab button.stop { background: #b43c4c; }
+  #lab button:disabled { opacity: .45; cursor: default; }
+  #lab .prog { height: 10px; background: #2a3142; border-radius: 5px; overflow: hidden; flex: 1; min-width: 160px; }
+  #lab .prog i { display: block; height: 100%; width: 0; background: #3b82f6; }
+  #lab table { border-collapse: collapse; margin-top: 8px; white-space: nowrap; }
+  #lab th, #lab td { border: 1px solid #2f3747; padding: 3px 6px; text-align: right; }
+  #lab th { background: #232937; position: sticky; top: 0; }
+  #lab td.l { text-align: left; }
+  /* v0.11 人間試遊用のデバッグ対戦。タイトル右下の小さなボタンから開く(v0.25 追加修正:URLの末尾に #debug を付けたときだけ出す) */
+  /* v0.25 追加修正:タイトル下部の版の番号と「更新履歴」、更新履歴の画面(あそびかたと同じ明るい画面) */
+  .titleFoot { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; color: #8a8378; pointer-events: none; }
+  .titleFoot > * { pointer-events: auto; }
+  .titleFoot .sep { opacity: .5; }
+  /* v0.38 項目が4つになったので、狭い画面では項目の切れ目で折り返す(語の途中では折らない) */
+  .titleFoot { flex-wrap: wrap; gap: 2px 8px; padding: 0 10px; }
+  .titleFoot > * { white-space: nowrap; }
+  #tNews, #tCredit, #tAbout { border: none; background: none; color: #8a7a3a; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; cursor: pointer; }
+  #news { background: #fefefe; color: #3a3340; }
+  #news .inner { max-width: 560px; padding: 16px 14px 32px; }
+  #news h2 { font-size: 20px; margin: 0 0 14px; letter-spacing: .1em; color: #8a7a3a; text-align: center; }
+  .newsList { display: flex; flex-direction: column; gap: 12px; }
+  .newsItem { border: 2px solid #ece6da; border-radius: 16px; background: #fff; padding: 12px 14px; }
+  .newsItem .hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; }
+  .newsItem .vr { font-size: 18px; font-weight: 900; }
+  .newsItem .dt { font-size: 13px; font-weight: 700; color: #7a7080; }
+  .newsItem ul { margin: 0; padding-left: 1.3em; font-size: 14.5px; line-height: 1.6; }
+  .newsItem li + li { margin-top: 2px; }
+  /* v0.25 追加修正:クレジット(二次創作ガイドライン対応) */
+  .creditBox { border: 2px solid #ece6da; border-radius: 16px; background: #fff; padding: 14px 16px; font-size: 14.5px; line-height: 1.7; }
+  .creditBox p { margin: 0 0 10px; }
+  .creditBox h3 { font-size: 15px; margin: 14px 0 4px; color: #8a7a3a; }
+  .creditBox h3:first-child { margin-top: 0; }
+  .creditBox dl { margin: 0; }
+  .creditBox dt { font-weight: 800; white-space: nowrap; }
+  .creditBox dd { margin: 0 0 6px; min-width: 0; overflow-wrap: anywhere; }
+  .creditBox a { color: #2f6fb0; overflow-wrap: anywhere; }
+  /* v0.36 追加改修(Ver.0.2.1):文が長くなったので、見出しと「もどる」を上に貼りつける(スクロールしても押せる)。
+     URL は省略せずに表示し、幅が足りなければ途中で折り返す(見切れない) */
+  .creditHead { position: sticky; top: 0; z-index: 2; background: #fefefe; padding: 6px 0; margin: -6px 0 8px; }
+  .creditBox h3 + p { margin-top: 0; }
+  .creditBox .creditUrl { word-break: break-all; text-underline-offset: 2px; }
+  #tDebug { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); border: 1px solid #c9c2b4; background: transparent; color: #8a8378;
+    border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+  #debug .inner { max-width: 560px; }
+  #debug h2 { font-size: 18px; margin: 4px 0 2px; text-align: center; }
+  #debug h3 { font-size: 14px; margin: 18px 0 8px; color: #9fb8e8; border-bottom: 1px solid #333c52; padding-bottom: 4px; }
+  #debug .note { margin-top: 2px; }
+  #settings select.optSel { background: #2a3142; color: #eef1f8; border: 1px solid #46506a; border-radius: 8px; padding: 7px 6px; font-size: 14px; }
+  .penGrid { display: grid; grid-template-columns: auto 1fr 1fr 1.4fr; gap: 6px; align-items: center; font-size: 12px; }
+  .penGrid .hd { opacity: .7; font-size: 11px; }
+  .penGrid select { width: 100%; }
+  @media (max-width: 420px) { .penGrid { grid-template-columns: 1fr 1fr; } .penGrid .hd { display: none; } .penGrid .cause { grid-column: 1 / -1; font-weight: 800; margin-top: 4px; } .penGrid .place { grid-column: 1 / -1; } }
+  #debug select { background: #2a3142; color: #eef1f8; border: 1px solid #46506a; border-radius: 8px; padding: 7px 6px; font-size: 14px; min-width: 0; }
+  .dbgP { background: #232937; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .dbgP .who { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .dbgP .sels { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dbgP .sels label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; opacity: .9; }
+  .dbgP .sels label.lv { flex: 0 1 100px; }
+  .dbgChk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 8px; }
+  .dbgBtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dbgBtns button { flex: 1 1 140px; border: none; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; background: #3a4359; color: #eef1f8; cursor: pointer; }
+  #dbgStatus { font-size: 12px; opacity: .75; margin-top: 8px; line-height: 1.5; }
+  #debug .bigBtn { min-width: 0; }
+  /* デバッグ対戦の詳細戦績(結果画面の下に出す表。狭い画面では横にずらして見る) */
+  #bnDetail { max-width: 100%; box-sizing: border-box; } /* 中身(デバッグの表)が広くても結果画面からはみ出さない */
+  .dbgTbl { max-width: 100%; overflow-x: auto; margin-top: 8px; touch-action: pan-x pan-y; }
+  .dbgTbl table { border-collapse: collapse; font-size: 12px; font-weight: 600; margin: 0 auto; text-shadow: none; }
+  .dbgTbl th, .dbgTbl td { border: 1px solid #3a4359; padding: 3px 6px; white-space: nowrap; text-align: right; background: rgba(21,25,34,.92); }
+  .dbgTbl th { text-align: left; color: #c8d2e8; } .dbgTbl thead th { text-align: center; }
+  .dbgTbl td.na { color: #7f8aa3; font-weight: 400; }
+  #lab tr.base td { color: #9aa4b8; }
+  #lab .hi { color: #7ee2a8; } #lab .lo { color: #ff8a9a; }
+  /* v0.38 クレジット・本作品について:クリーム色の紙に旗飾り・音符・星(CSS と文字だけ。画像は使わない)。
+     スマホ縦(幅 599px 以下)は1列、PC・スマホ横は2列。カード(区切り)の途中で列を分けない。文字は縮めずスクロールで見せる。
+     v0.38 2-1:もどるは、PC・スマホ縦では下に固定、スマホ横では見出しの右隣(下の「本文だけスクロール」を参照) */
+  .paperScreen { background: radial-gradient(circle at 8% 85%, rgba(255,190,210,.45), transparent 32%), radial-gradient(circle at 92% 18%, rgba(180,220,255,.45), transparent 30%),
+    radial-gradient(circle at 88% 92%, rgba(255,230,150,.45), transparent 30%), #fdf7ea; color: #4a3b33; }
+  .paperDeco { position: absolute; inset: 0 0 auto 0; height: 100%; min-height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
+  .bunting { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 2%; }
+  .bunting i { width: 34px; height: 30px; clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: .85; }
+  .bunting i:nth-child(5n+1) { background: #f6a5b8; } .bunting i:nth-child(5n+2) { background: #ffd27a; } .bunting i:nth-child(5n+3) { background: #9fd6f5; }
+  .bunting i:nth-child(5n+4) { background: #a8e0b4; } .bunting i:nth-child(5n) { background: #c9b4f0; }
+  .pd { position: absolute; font-size: 26px; font-weight: 900; opacity: .55; }
+  .pd.n1 { left: 4%; top: 30%; color: #f08aa6; } .pd.s1 { left: 6%; top: 62%; color: #ffc23d; } .pd.n2 { right: 5%; top: 40%; color: #7cc0ee; }
+  .pd.s2 { right: 7%; top: 70%; color: #ffb84d; } .pd.n3 { left: 3%; top: 84%; color: #79c98c; } .pd.s3 { right: 3%; top: 14%; color: #f6a5b8; }
+  .paperInner { position: relative; z-index: 1; max-width: 900px !important; padding: 40px 16px calc(28px + env(safe-area-inset-bottom)) !important; }
+  .ribbonTitle { margin: 0 auto 16px; text-align: center; }
+  .ribbonTitle > span { display: inline-block; padding: 8px 30px; border-radius: 10px; background: linear-gradient(180deg, #f59a9a, #e77c86); color: #fff;
+    font-size: 20px; font-weight: 900; letter-spacing: .08em; box-shadow: 0 3px 0 #c45c68; text-shadow: 0 1px 0 rgba(120,30,40,.35); }
+  .ribbonTitle > span::before, .ribbonTitle > span::after { content: '★'; margin: 0 8px; color: #ffe27a; font-size: .8em; }
+  .paperFrame { border: 2px dashed #e6cfa4; border-radius: 18px; background: rgba(255,253,246,.85); padding: 14px; box-sizing: border-box; font-size: 14.5px; line-height: 1.7; }
+  .creditGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .creditGrid .cWide { grid-column: 1 / -1; }
+  .cCard, .aCard { border-radius: 14px; padding: 10px 14px 12px; border: 2px solid; min-width: 0; break-inside: avoid; overflow-wrap: anywhere; }
+  .cCard h3, .aCard h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .cCard p, .aCard p { margin: 0 0 6px; } .cCard p:last-child, .aCard p:last-child { margin-bottom: 0; }
+  .cIc { font-size: 18px; line-height: 1; }
+  .cPink { background: #fde7ee; border-color: #f4b3c6; } .cPink h3 { color: #c8476e; }
+  .cOrange { background: #fff0de; border-color: #f7c48c; } .cOrange h3 { color: #c86a12; }
+  .cBlue { background: #e6f3fc; border-color: #a9d2f0; } .cBlue h3 { color: #2d76b0; }
+  .cGreen { background: #e8f6e6; border-color: #acdca6; } .cGreen h3 { color: #3c8a3a; }
+  .cYellow { background: #fff8d8; border-color: #f0d77a; } .cYellow h3 { color: #a87a00; }
+  .cCard dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+  .cCard dt { font-weight: 800; white-space: nowrap; } .cCard dd { margin: 0; min-width: 0; }
+  .cLead { font-weight: 800; }
+  .aboutGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .aboutCol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .aCard { background: #fffdf8; border-color: #eedcb8; }
+  .aCard h3 { color: #a0662a; }
+  .paperScreen a { color: #2f6fb0; }
+  .paperScreen .creditUrl { word-break: break-all; text-underline-offset: 2px; }
+  .paperBack { display: block; margin: 18px auto 0; min-width: 160px; min-height: 46px; padding: 10px 26px; border-radius: 14px; border: 2px solid #e0a63a;
+    background: linear-gradient(180deg, #ffe7a6, #ffcf63); color: #5a3a00; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #c98a18; }
+  .paperBack:active { transform: translateY(2px); box-shadow: 0 1px 0 #c98a18; }
+  .paperBack:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 2px; }
+  /* v0.38 レビュー対応で正式な仕様:幅 599px 以下は、縦・横を問わず1列(スマホ横でも幅が 599px 以下なら1列) */
+  @media (max-width: 599px) {
+    .creditGrid, .aboutGrid { grid-template-columns: 1fr; }
+    .ribbonTitle .rEn { display: none; }
+    .paperFrame { padding: 10px; }
+    .bunting i { width: 22px; height: 20px; }
+    .pd { font-size: 20px; }
+  }
+  /* v0.38 2-1 クレジット・本作品について:見出しともどるを固定し、本文(.paperFrame)だけをスクロールする。
+     PC・スマホ縦:見出しを上、もどるを下に固定。スマホ横(横向き・高さ 539px 以下・幅 480px 以上):見出しを小さくし、右隣にもどるを並べて上に固定 */
+  .paperScreen { overflow: hidden; }
+  .paperInner { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "body" "back"; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+  .paperInner > .ribbonTitle { grid-area: head; margin-bottom: 12px; }
+  .paperInner > .paperFrame { grid-area: body; min-height: 0; align-content: start; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  .paperInner > .paperBack { grid-area: back; margin: 12px auto 0; }
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    .paperInner { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: ". head back ." "body body body body"; column-gap: 10px; padding-top: 16px !important; }
+    .paperInner > .ribbonTitle { margin: 0 0 8px; align-self: center; }
+    .paperInner > .ribbonTitle > span { padding: 3px 14px; font-size: 15px; box-shadow: 0 2px 0 #c45c68; }
+    .paperInner > .paperBack { margin: 0 0 8px; align-self: center; min-width: 0; min-height: 36px; padding: 4px 14px; font-size: 14px; border-radius: 10px; }
+    .bunting i { width: 22px; height: 14px; }
+  }
